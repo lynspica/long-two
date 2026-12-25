@@ -30,12 +30,15 @@ p{color:var(--soft);max-width:56ch;text-wrap:pretty}p b{color:var(--ink);font-we
 #top p{margin-top:16px;max-width:300px;text-wrap:balance}
 #count{position:absolute;right:clamp(18px,4vw,56px);top:clamp(20px,4.5vh,48px);text-align:right;font-variant-numeric:tabular-nums;color:var(--soft);line-height:1.25;pointer-events:none}
 #count b{display:block;color:var(--ink);font:900 clamp(30px,3.6vw,56px)/1 "Big Shoulders Display",sans-serif}
-#count span{display:block}#top::before,#count::before{content:"";position:absolute;z-index:-1;inset:-70px -110px -60px -90px;background:radial-gradient(closest-side,rgba(13,9,8,.86),rgba(13,9,8,.6) 55%,transparent)}#kn,#kf{font-style:normal}#hero.up :is(#fn,#kf){display:none!important}
+#count span{display:block}#top,#count{isolation:isolate}#top h1,#count{position:relative}#count{position:absolute}#top h1::before,#count::before{content:"";position:absolute;z-index:-1;inset:-60px -90px -34px -90px;background:radial-gradient(closest-side,rgba(13,9,8,.74),rgba(13,9,8,.5) 60%,transparent)}#kn,#kf{font-style:normal}#hero.up :is(#fn,#kf){display:none!important}
 #lab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.tag{position:absolute;left:0;top:0;white-space:nowrap;color:var(--ink);font-weight:600;font-size:16px;line-height:1.3;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg),0 0 16px var(--bg),0 0 26px var(--bg)}.tag b{display:block;font:900 34px/1 "Big Shoulders Display",sans-serif;margin-bottom:2px}.tag span{display:block}.tag::before{content:"";position:absolute;z-index:-1;inset:-22px -34px;background:radial-gradient(closest-side,rgba(13,9,8,.72),rgba(13,9,8,.45) 55%,transparent)}
-.tag .dot{margin-right:7px;vertical-align:-.5px;box-shadow:0 0 0 2px rgba(13,9,8,.55)}
+#tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}.tag{opacity:0;position:absolute;left:0;top:0;white-space:nowrap;color:var(--ink);font-weight:600;font-size:16px;line-height:1.3;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg),0 0 16px var(--bg),0 0 26px var(--bg)}.tag b{display:block;font:900 34px/1 "Big Shoulders Display",sans-serif;margin-bottom:2px}.tag span{display:block}.tag::before{content:"";position:absolute;z-index:-1;inset:-22px -34px;background:radial-gradient(closest-side,rgba(13,9,8,.72),rgba(13,9,8,.45) 55%,transparent)}
+.pts{font-style:normal}.tight .pts{display:none}.tag .dot{margin-right:7px;vertical-align:-.5px;box-shadow:0 0 0 2px rgba(13,9,8,.55)}
 /* the box score under the headline, counting while the shots fall */
 #box{margin-top:12px;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}#box :is(th,td){padding:2px 14px 2px 0;text-align:left;font-weight:600;line-height:1.2}#box th{color:var(--ink)}#box i{display:block;width:92px;height:9px;border-radius:9px;background:rgba(251,246,238,.16)}#box .pc{font:900 27px/1.1 "Big Shoulders Display",sans-serif;color:var(--ink);text-align:right;min-width:74px}#box .of{color:var(--soft);font-weight:500;font-size:15px}#hero:not(.pick) #box .of,#hero.mid.up #box .of,#hero.mid.up.pick #sub{display:none}
+#box tr{transition:opacity .35s}#box.dim tr:not(.lit){opacity:.42}#box tr+tr{pointer-events:auto;cursor:default}#box button{all:unset;cursor:pointer}#box button:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:3px}#box .lit th{color:var(--gold)}
+/* calm, dark ground behind the numbers and the legend */
+#box,.key{position:relative}#box::before,.key::before{content:"";position:absolute;z-index:-1;inset:-26px -64px -34px -90px;background:rgba(13,9,8,.80);-webkit-mask-image:linear-gradient(90deg,#000 66%,transparent),linear-gradient(transparent,#000 26px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 66%,transparent),linear-gradient(transparent,#000 26px,#000 calc(100% - 34px),transparent);-webkit-mask-composite:source-in;mask-composite:intersect}.key::before{inset:-26px -70px -60px -90px}
 #lab line{stroke:var(--ink);stroke-width:1.5}#lab circle{fill:var(--ink)}
 #foot{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;padding:0 clamp(18px,4vw,56px) clamp(16px,3vh,32px);pointer-events:none}
 #foot>*{pointer-events:auto}
@@ -55,8 +58,8 @@ details{border-top:1px solid var(--line);padding-top:8px;font-size:16px}summary{
 #c,#count{transition:opacity .9s}#hero:not(.on) :is(#c,#count){opacity:0}#hero:not(.on) .ctl{pointer-events:none}
 .nogl #still{display:block}.nogl #sk,.nogl #c,.nogl #lab,.nogl #tags,.nogl .ctl,.nogl #count{display:none}
 .shot .ctl{display:none}
-@media(max-width:760px){body{font-size:16px}#hero{height:auto;min-height:0;display:flex;flex-direction:column}#hero>*{position:relative}#top{left:0;top:0;padding:20px 18px 0;max-width:none}#top p{margin-top:10px;max-width:none}h1{max-width:none}#stage{position:relative;height:min(112vw,62svh)}#count{position:absolute;right:18px;top:6px;font-size:14px}#count b{font-size:20px}#fn{display:none!important}#foot{position:relative;padding-top:12px;gap:16px}.key{width:100%;display:flex;flex-wrap:wrap;gap:9px 20px}.ctl{width:100%;order:-1}.seg,.tools{width:100%}.seg>*{flex:1 1 auto;max-width:none}.ctl button{padding:0 10px}.ctl select{width:116px;padding:0 4px}.tools{justify-content:space-between}#hero.pick h1{font-size:44px}.tag{font-size:14px}.tag b{font-size:25px}#box{width:100%;margin-top:10px}#box :is(th,td){padding-right:10px}#box .bar{width:99%}#box .bar i{width:100%}#box .pc{min-width:66px}#box .of{text-align:right;padding-right:0}.key{font-size:14px}#ramp{width:84px}}
-@media(min-width:761px){#stage{position:absolute;inset:0}#foot::before{content:"";position:absolute;z-index:-1;inset:-90px 0 0;background:linear-gradient(transparent,rgba(13,9,8,.82) 78%)}#foot{z-index:0}.mid h1{font-size:60px}.mid #top{max-width:600px}.mid #top p{max-width:560px;margin-top:10px}.mid #box{margin-top:8px}.mid #box tbody{display:flex;gap:30px}.mid #box tr{display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:baseline}.mid #box :is(th,td){padding:0}.mid #box .bar{grid-area:2/1/3/3;padding:4px 0}.mid #box .bar i{width:100%}.mid #box .pc{min-width:0}.mid #box .of{grid-area:3/1/4/3}}
+@media(max-width:760px){body{font-size:16px}#hero{height:auto;min-height:0;display:flex;flex-direction:column}#hero>*{position:relative}#top{left:0;top:0;padding:20px 18px 0;max-width:none}#top p{margin-top:10px;max-width:none}h1{max-width:none}#stage{position:relative;height:min(112vw,62svh)}#count{position:absolute;right:18px;top:6px;font-size:14px}#count b{font-size:20px}#fn{display:none!important}#foot{position:relative;padding-top:12px;gap:16px}.key{width:100%;display:flex;flex-wrap:wrap;gap:9px 20px}.ctl{width:100%;order:-1}.seg,.tools{width:100%}.seg>*{flex:1 1 auto;max-width:none}.ctl button{padding:0 10px}.ctl select{width:116px;padding:0 4px}.tools{justify-content:space-between}#hero.pick h1{font-size:44px}#tags,#lab{display:none}#box{width:100%;margin-top:10px}#box :is(th,td){padding-right:10px}#box .bar{width:99%}#box .bar i{width:100%}#box .pc{min-width:66px}#box .of{text-align:right;padding-right:0}.key{font-size:14px}#ramp{width:84px}}
+@media(min-width:761px){#stage{position:absolute;inset:0}#foot::before{content:"";position:absolute;z-index:-1;inset:-90px 0 0;background:linear-gradient(transparent,rgba(13,9,8,.82) 78%)}#foot{z-index:0}.mid h1{font-size:60px}.mid #top{max-width:600px}.mid #top p{max-width:560px;margin-top:10px}.mid #box{margin-top:8px}.mid #box tbody{display:flex;gap:26px}.mid #box tr{display:grid;grid-template-columns:auto;justify-items:start}.mid #box :is(th,td){padding:0}.mid #box .pc{grid-row:2;min-width:0;text-align:left}.mid #box .bar{grid-row:3;padding:5px 0;width:100%}.mid #box .bar i{width:100%;min-width:66px}.mid #box .of{grid-row:4;font-size:14px}#hero.mid h1{max-width:calc(100vw - 320px)}#hero.mid.pick h1{font-size:48px}}
 .st{position:relative;padding:clamp(56px,8vw,120px) clamp(18px,4vw,56px)}.st .in{max-width:1320px;margin:auto}
 .st h1,.st h2{font-size:clamp(42px,4.7vw,72px);max-width:17ch;font-family:"Big Shoulders Display",Barlow,sans-serif;font-weight:900;letter-spacing:-.005em;line-height:.94;text-wrap:balance;margin:0}.st p{margin:18px 0 0;max-width:46ch}.st .note{font-size:15px;line-height:1.45;margin-top:14px;border:0;padding:0}.st .note summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:var(--soft);text-decoration:underline;text-underline-offset:4px;list-style:none}.st .note summary::-webkit-details-marker{display:none}.st .note p{margin:0 0 6px;max-width:88ch;color:#c9bcab}
 .st .n{font-size:1.9em;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-right:.15em;color:var(--ink)}
@@ -83,7 +86,7 @@ details{border-top:1px solid var(--line);padding-top:8px;font-size:16px}summary{
 @media(max-width:760px){#rail{display:none}.nx{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 0;min-height:52px;padding:0 2px;border-top:1px solid var(--line);color:var(--ink);font-weight:700;font-size:17px;text-decoration:none}#hero .nx{margin:18px 18px 0}.shot .nx{display:none}}
 @media(min-width:901px){.st[id]{min-height:100svh;display:grid;align-items:center;padding-block:clamp(36px,6vh,84px)}.st[id]>.in{width:100%}}
 /* soft dark edges while the page moves, so one part melts into the next */
-#veil::before,#veil::after{content:"";position:fixed;z-index:4;left:0;right:0;height:26svh;pointer-events:none;opacity:0;transition:opacity .45s}#veil::before{top:0;background:linear-gradient(var(--bg) 6%,rgba(13,9,8,.72) 40%,transparent)}#veil::after{bottom:0;background:linear-gradient(transparent,rgba(13,9,8,.72) 60%,var(--bg) 94%)}#veil.on::before,#veil.on::after{opacity:1;transition-duration:.18s}
+#veil::before,#veil::after{content:"";position:fixed;z-index:4;left:0;right:0;height:26svh;pointer-events:none;opacity:0;will-change:opacity;transition:opacity .45s}#veil::before{top:0;background:linear-gradient(var(--bg) 6%,rgba(13,9,8,.72) 40%,transparent)}#veil::after{bottom:0;background:linear-gradient(transparent,rgba(13,9,8,.72) 60%,var(--bg) 94%)}#veil.on::before,#veil.on::after{opacity:1;transition-duration:.18s}
 @media(max-width:760px){#veil::before,#veil::after{height:13svh}}
 @media print{#rail,.nx,#veil{display:none}}
 .mid .key{grid-template-columns:auto auto;column-gap:26px}
@@ -120,7 +123,9 @@ const KIT=(()=>{
   const AHEAD=[],ahead=()=>{const f=AHEAD.shift();if(!f||!window.requestIdleCallback)return;const b=f(),w=()=>b()?setTimeout(w,60):ahead();w()};
   function stage(cv,make,draw){let started=false,w=0,h=0,dp=1,t0=0,last=0,on=false,timer=0,job=0,busy=false,fresh=true;
     const one=ms=>{if(!w||busy)return;const g=cv.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,h);draw(g,w,h,AT||(CAL||FIX?1e3:started?Math.max(0,ms-t0)/1000:0),Math.min(.1,(ms-last)/1000));last=ms};
-    const size=ahead=>{const a=cv.clientWidth,b=cv.clientHeight,d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(1.7e6/(a*b||1))));if(!a||!b||(a===w&&b===h&&d===dp))return;w=a;h=b;dp=d;cv.width=Math.round(a*d);cv.height=Math.round(b*d);const it=make(w,h,dp),me=++job;busy=false;if(it&&it.next){if(CAL||FIX||AT)while(!it.next().done);else{busy=true;const idle=ahead===1&&window.requestIdleCallback,go=x=>{if(me!==job)return;const m=performance.now(),lim=x&&x.timeRemaining&&!started?x.timeRemaining()-3:fresh?8:40;let e=false;if(lim>1)do e=it.next().done;while(!e&&performance.now()-m<lim);if(!e)return idle&&!started?requestIdleCallback(go):requestAnimationFrame(go);busy=false;if(ahead===1&&!started){fresh=false;return}if(fresh&&started)t0=performance.now();fresh=false;requestAnimationFrame(one)};go();return}}fresh=false;requestAnimationFrame(one)};
+    // a figure made ahead of time is drawn twice where nobody sees it, late and then at its start, so the graphics card already holds its pictures
+    const warm=()=>{const g=cv.getContext('2d');for(const t of[4.5,0]){g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,h);draw(g,w,h,t,0)}window.createImageBitmap?.(cv,0,0,1,1).then(b=>b.close(),()=>{})};
+    const size=ahead=>{const a=cv.clientWidth,b=cv.clientHeight,d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(1.7e6/(a*b||1))));if(!a||!b||(a===w&&b===h&&d===dp))return;w=a;h=b;dp=d;cv.width=Math.round(a*d);cv.height=Math.round(b*d);const it=make(w,h,dp),me=++job;busy=false;if(it&&it.next){if(CAL||FIX||AT)while(!it.next().done);else{busy=true;const idle=ahead===1&&window.requestIdleCallback,go=x=>{if(me!==job)return;const m=performance.now(),lim=x&&x.timeRemaining&&!started?x.timeRemaining()-3:fresh?8:40;let e=false;if(lim>1)do e=it.next().done;while(!e&&performance.now()-m<lim);if(!e)return idle&&!started?requestIdleCallback(go):requestAnimationFrame(go);busy=false;if(ahead===1&&!started){fresh=false;warm();return}if(fresh&&started)t0=performance.now();fresh=false;requestAnimationFrame(one)};go();return}}fresh=false;requestAnimationFrame(one)};
     AHEAD.push(()=>{if(!w&&!FIX&&!AT)size(1);return()=>busy});
     new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();size()}},{rootMargin:'70%'}).observe(cv);
     new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!started){started=true;size();t0=performance.now();new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(size,120)}).observe(cv)}if(v&&!on&&!CAL){on=true;const f=ms=>{if(on){one(ms);requestAnimationFrame(f)}};requestAnimationFrame(f)}else if(!v)on=false},{rootMargin:FIX?'9999px':'0px',threshold:FIX?0:.12}).observe(cv);
@@ -180,13 +185,13 @@ const KIT=(()=>{
 <section id="hero">
   <div id="stage">
     <canvas id="sk" aria-hidden="true"></canvas>
-    <canvas id="c" role="img" aria-label="A basketball half court seen at an angle, made only of points of light, one for each of 707,416 shots. The area under the hoop burns gold, where most shots go in. A wide violet band marks three-point shots. Between them, just inside the three-point line, runs a dark, nearly empty ring. Thin arcs of light fly from the floor to the hoop. Dark stands with about a thousand fans curve around the court."></canvas>
+    <canvas id="c" role="img" aria-label="A basketball half court seen at an angle, made only of points of light, one for each of 707,416 shots. The area under the hoop burns gold, where most shots go in. A wide violet band marks three-point shots. Between them, just inside the three-point line, runs a dark, nearly empty ring. Four regions carry their numbers: at the rim, 165,024 shots, 59% made; mid-range, 288,593, 38% made; long twos, 12,983, 34% made; threes, 240,816, 31% made. Dark stands with about a thousand fans curve around the court."></canvas>
     <img id="still" alt="A basketball half court made only of points of light, one for each of 707,416 shots, with a dark ring just inside the three-point line.">
-    <svg id="lab" aria-hidden="true" style="opacity:0"></svg><div id="tags" style="opacity:0"></div>
+    <svg id="lab" aria-hidden="true"></svg><div id="tags"></div>
     <div id="count" aria-hidden="true"><b id="n"></b><span id="fn"></span><span id="d"></span></div>
     <div id="tip" role="status"></div>
   </div>
-  <header id="top"><h1>The long two is dead</h1><p id="sub">Every shot, 2025–26 women’s college season</p><table id="box" aria-label="Shooting"><tbody><tr><th scope="row">All shots</th><td class="bar" aria-hidden="true"><i></i></td><td class="pc">–</td><td class="of"></td></tr><tr><th scope="row">Threes</th><td class="bar" aria-hidden="true"><i></i></td><td class="pc">–</td><td class="of"></td></tr><tr><th scope="row">Long twos</th><td class="bar" aria-hidden="true"><i></i></td><td class="pc">–</td><td class="of"></td></tr></tbody></table></header>
+  <header id="top"><h1>The long two is dead</h1><p id="sub">Every shot, 2025–26 women’s college season</p><table id="box" aria-label="Shooting by region"><tbody><tr><th scope="row">All shots</th><td class="bar" aria-hidden="true"><i></i></td><td class="pc">–</td><td class="of"></td></tr><tr><th scope="row"><button type="button">At the rim</button></th><td class="bar" aria-hidden="true"><i></i></td><td class="pc">–</td><td class="of"></td></tr><tr><th scope="row"><button type="button">Mid-range</button></th><td class="bar" aria-hidden="true"><i></i></td><td class="pc">–</td><td class="of"></td></tr><tr><th scope="row"><button type="button">Long twos</button></th><td class="bar" aria-hidden="true"><i></i></td><td class="pc">–</td><td class="of"></td></tr><tr><th scope="row"><button type="button">Threes</button></th><td class="bar" aria-hidden="true"><i></i></td><td class="pc">–</td><td class="of"></td></tr></tbody></table></header>
   <div id="foot">
     <div class="key" data-team="0" aria-label="Legend"><span class="one">Made 25%<i id="ramp"></i>60%</span><span class="one"><svg class="ic" viewBox="0 0 26 18"><defs><linearGradient id="gl"><stop offset="0" stop-color="#d24f92" stop-opacity=".12"/><stop offset="1" stop-color="#ff9a5a"/></linearGradient></defs><rect y="4" width="26" height="10" rx="5" fill="url(#gl)"/></svg>Brighter = more shots</span><span class="two"><i class="dot" style="background:#ffa54a"></i><b>Made</b><i class="dot" style="background:#8a6cff"></i><b>Missed</b></span><span><svg class="ic" viewBox="0 0 26 18"><path d="M1 3Q13 21 25 3" fill="none" stroke="#fbf6ee" stroke-width="2"/><path d="M6 1.500Q13 11 20 1.500" fill="none" stroke="#fbf6ee" stroke-width="1.600" stroke-dasharray="3 2.400"/></svg>Long two = last 3 feet inside the arc</span><span id="kf"><svg class="ic" viewBox="0 0 26 18"><circle cx="13" cy="4.200" r="3.600" fill="#c9a58c"/><path d="M5.500 18Q5.500 8.800 13 8.800T20.500 18Z" fill="#8d7f86"/></svg><b id="kn">= 10,000 fans</b></span></div>
     <div class="ctl"><div class="seg" role="group" aria-label="Team"><button id="all" aria-pressed="true">All teams</button><button id="nw" aria-pressed="false">Northwestern</button><select id="team" aria-label="Other teams"><option value="-1">Other teams</option></select></div><div class="tools"><button id="above">From above</button><button id="paint">Hide lines</button><button id="again">Replay</button></div></div>
@@ -208,7 +213,7 @@ function cam(az,el,dist,tx,ty,tz,asp,fov,ox,oy){
 function aim(w,h,az,up){
   const asp=w/h,mid=innerWidth>760&&asp<1.4,tall=!mid&&asp<1.05,s=up,el=(tall?.66:.5)*(1-s)+1.5707*s,fov=.5,hero=document.getElementById('hero');
   hero.classList.toggle('mid',mid);const need=(mid?Math.max(52,55/asp):tall?51/asp:Math.max(41,65/asp)),d=need/(2*Math.tan(fov/2))*((1-s)*(tall?.98:1.02)*1+s*(tall?1:mid?Math.max(60,62/asp)/need:Math.max(55,72/asp)/need));
-  const ox=tall?0:.13+.17*s+Math.max(0,1.6-asp)*.2,oy=mid?-.2-.12*s:(tall?.06:-.01)*(1-s)-(tall?0:.13*s);return cam(az,el,d,0,(tall?14:12)*(1-s)+18*s,(tall?2.5:3.4)*(1-s),asp,fov,mid?0:ox,oy)}
+  const ox=tall?0:.20+.10*s+Math.max(0,1.6-asp)*.2,oy=mid?-.2-.12*s:(tall?.06:-.01)*(1-s)-(tall?0:.13*s);return cam(az,el,d,0,(tall?14:12)*(1-s)+18*s,(tall?2.5:3.4)*(1-s),asp,fov,mid?0:ox,oy)}
 // the empty court drawn by the page itself, from the same seat and in the same colors, while the real one loads
 function sketch(v,above){
   const cv=document.getElementById('sk'),w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!h)return;cv.width=w*d;cv.height=h*d;const g=cv.getContext('2d',{willReadFrequently:true});g.scale(d,d);
@@ -526,7 +531,8 @@ document.getElementById('surep').innerHTML='<style>.sr{display:grid;grid-templat
 <details><summary>Data and method</summary>
   <p>Data: the NCAA women’s basketball files supplied for the 2027 championship (SportsDataverse, from ESPN). All 707,416 field goal attempts from 6,011 games, November 3, 2025 to April 5, 2026. No free throws.</p>
   <p>A long two here is a shot from the last three feet inside the three-point line: 12,983 of them, 34.1% made, 0.68 points per shot. “A step behind the arc” is the first three feet outside the line: 149,536 threes, 31.4% made, 0.94 points per shot. Players chose these shots, and the data doesn’t say where the defender was, so it can’t prove that stepping back would help any one player.</p>
-  <p>Shot spots are recorded to the nearest foot. Each dot is moved at random by up to a foot so they don’t stack, and both ends of the floor are drawn at one hoop. Brightness is not even: the area around the hoop has about 60 times as many shots per square foot as the long-two ring. Color comes from the shots nearby. The balls and trails are real shots from their real spots, but their height and speed are drawn. So are the reflections on the floor.</p>
+  <p>The court has four regions. At the rim is within four feet of the hoop. Mid-range is every other two up to the long-two ring. Then come the long twos and the threes. Together they are all 707,416 shots. In the data, 607 shots marked as twos sit on or behind the three-point line, and they count as mid-range.</p>
+  <p>Shot spots are recorded to the nearest foot. Each dot is moved at random by up to a foot so they don’t stack, and both ends of the floor are drawn at one hoop. Brightness is not even: the area around the hoop has about 60 times as many shots per square foot as the long-two ring. Color comes from the shots nearby. The balls and trails are real shots from their real spots, but their height and speed are drawn. When the shots come fast you see a sample of them, and when the season ends the balls stop. So are the reflections on the floor.</p>
   <p>Stands: the announced crowds add up to 10,482,632 people at 5,750 games (the other 261 games list none). Someone who went to two games counts twice. One fan in the stands is 10,000 people, and the seats fill up as the season goes on. When you pick a team, one fan is 10 people at its average home game. Where the fans sit and what they wear is drawn, and so are the basket, the floor paint and the lights. The shot clock and the strip of light around the floor show how much of the season has been played. The fans behind the smaller figures are only there for the mood.</p>
   <p>Boards: each one covers one foot, counted from the three-point line. Point at a board to see its number of shots and the 95% range. The dotted steps show the same threes counted as two points.</p>
   <p>Players: the chart shows the 281 with ten or more long twos and ten or more threes from a step behind the arc. 207 scored more per shot on the threes, 73 on the long twos, and one was even. Ten is few, so one ball alone says little. The balls are stacked in even steps, so a ball can sit a little off its exact value. Teams: all 363 with at least 600 shots, in order of how many of their shots are threes. Last second: every shot with 0 or 1 second on the quarter clock, next to a random 9,161 of the 626,590 taken with more than a minute left. For each long two there were 11 threes from a step behind the arc with time left, and 7 in the last second. Overtime is left out. Of the 360 heaves from 35 feet and beyond, the source marks 65 as makes. That rate doesn’t drop from 28 to 60 feet, so many missed heaves were probably never written down. Don’t read it as a real shooting percentage. The half-court shot by Wisconsin is also in the <a href="https://uwbadgers.com/news/2026/3/1/womens-basketball-badgers-drop-regular-season-finale-to-no-9-iowa" style="color:inherit">team’s own game report</a>. Eight of the 18,322 spots are beside the far hoop, most likely entered at the wrong end, so they get a dot but no line.</p>
@@ -543,13 +549,14 @@ const RAMP=KIT.RAMP,rgb=KIT.rgb,lin=v=>v**2.2;
 
 // ---- the shots ---------------------------------------------------------------
 let X,Y,M,TM,DAY,V;const N=D.n;
+const rest=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)});
 async function unpack(){
-  const b=Uint8Array.from(atob(D.z),c=>c.charCodeAt(0));
+  const z=atob(D.z),b=new Uint8Array(z.length);for(let i=0;i<b.length;i++)b[i]=z.charCodeAt(i);
   const u=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   V=new Uint16Array(N);X=new Float32Array(N);Y=new Float32Array(N);M=new Uint8Array(N);TM=new Int16Array(N);DAY=new Uint8Array(N);
   let seed=1;
   const R=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  let i=0;for(const [d,h,a,n] of D.g)for(let k=0;k<n;k++,i++){const v=V[i]=u[i]|u[N+i]<<8,c=v&4095;Y[i]=(c/51|0)-5+(R()+R()-1);X[i]=Math.max(-25.3,Math.min(25.3,c%51-25+(R()+R()-1)));M[i]=v>>12&1;TM[i]=v>>14&1?a:h;DAY[i]=d}
+  let i=0,c0=performance.now();for(const [d,h,a,n] of D.g){if(!FIX&&performance.now()-c0>7){await rest();c0=performance.now()}for(let k=0;k<n;k++,i++){const v=V[i]=u[i]|u[N+i]<<8,c=v&4095;Y[i]=(c/51|0)-5+(R()+R()-1);X[i]=Math.max(-25.3,Math.min(25.3,c%51-25+(R()+R()-1)));M[i]=v>>12&1;TM[i]=v>>14&1?a:h;DAY[i]=d}}
 }
 
 // ---- drawing -----------------------------------------------------------------
@@ -566,90 +573,114 @@ precision highp float;in vec2 u;uniform sampler2D s;uniform vec2 d;out vec4 o;vo
 const BF=`#version 300 es
 precision highp float;in vec2 u;uniform sampler2D s;uniform vec2 d;out vec4 o;
 // a broken pixel is left out, or the blur would spread it into a black box
-bvec4 ok(vec4 c){return lessThan(abs(c),vec4(6e4));}
-void main(){vec4 c=vec4(0);float w=0.;for(int i=-8;i<=8;i++){float g=exp(-float(i*i)/28.);vec4 t=texture(s,u+d*float(i));c+=mix(vec4(0),t,ok(t))*g;w+=g;}o=c/w;}`;
+vec4 T(vec2 p){vec4 c=texture(s,p);return mix(vec4(0),c,lessThan(abs(c),vec4(6e4)));}
+void main(){o=(T(u)+(T(u+d*1.4732)+T(u-d*1.4732))*1.8318+(T(u+d*3.4378)+T(u-d*3.4378))*1.2898+(T(u+d*5.4031)+T(u-d*5.4031))*.686+(T(u+d*7.3691)+T(u-d*7.3691))*.2755)/9.1662;}`;
 const RG=RAMP.map(([v,c])=>`vec4(${rgb(c).map(x=>lin(x).toFixed(4))},${v})`);
-const GF=`#version 300 es
-precision highp float;in vec2 f;uniform sampler2D F,S,Q,Z,Y;uniform vec2 res;uniform float team,k;uniform vec3 hot,tint,E;uniform float wd;uniform vec4 ln;uniform vec3 zn;out vec4 o;
-const vec4 R[5]=vec4[5](${RG});
-vec3 ramp(float v){vec3 c=R[0].rgb;for(int i=0;i<4;i++)c=mix(c,R[i+1].rgb,clamp((v-R[i].a)/(R[i+1].a-R[i].a),0.,1.));return c;}
+const WF=`#version 300 es
+precision highp float;in vec2 u;out vec4 o;
 float rnd(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
 float nz(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(rnd(i),rnd(i+vec2(1,0)),q.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1,1)),q.x),q.y);}
 // maple boards that run from baseline to baseline
 vec3 wood(vec2 f){const float W=.42;vec2 px=fwidth(f);float i=floor(f.x/W),l=5.+5.*rnd(vec2(i,7.)),y=f.y+rnd(vec2(i,3.))*11.,j=floor(y/l),t=rnd(vec2(i,j+40.)),K=clamp(W/(px.x*2.2),0.,1.);
  vec3 c=mix(vec3(.50,.235,.082),vec3(.82,.47,.20),mix(.48,.16+.66*t,K));c*=1.+(nz(vec2(f.x*16.+t*90.,f.y*.9))-.5)*.34*K;
  float a=fract(f.x/W),e=min(a,1.-a)*W,b=fract(y/l),g=min(b,1.-b)*l;c*=1.-.5*K*(1.-smoothstep(0.,max(.02,px.x),e));c*=1.-.45*K*(1.-smoothstep(0.,max(.03,px.y),g));return c;}
+void main(){vec2 f=vec2(u.x*72.-36.,u.y*75.-15.);o=vec4(sqrt(clamp(wood(f),0.,1.)),rnd(vec2(floor(f.x/.42),floor(f.y/7.))));}`;
+const NF=`#version 300 es
+precision highp float;in vec2 u;out vec4 o;
+float at(float d,float on){return on>0.?abs(d):9.;}
+vec2 arc(vec2 f){return f.y<4.63?vec2(abs(f.x)-21.656,f.x<0.?f.y+5.25:75.39-f.y):vec2(length(f)-22.146,9.88+22.146*(atan(f.x,f.y)+1.3604));}
+vec2 near(vec2 f){float x=abs(f.x),y=f.y,m=9.,q=step(-5.31,y)*step(x,25.1);
+ m=min(m,at(x-25.,step(-5.35,y)));m=min(m,at(y+5.25,step(x,25.1)));m=min(m,at(y-41.75,step(x,25.1)));
+ m=min(m,at(x-6.,step(y,13.85)*q));m=min(m,at(y-13.75,step(x,6.1)));m=min(m,at(length(f-vec2(0,13.75))-6.,step(13.75,y)));m=min(m,at(length(f-vec2(0,41.75))-6.,1.));
+ m=min(m,y>0.?at(length(f)-4.,1.):at(x-4.,step(-1.25,y)));
+ float u=y+5.25,b=step(6.,x)*step(x,6.67);m=min(m,min(at(max(0.,abs(u-7.5)-.42),b),min(at(u-11.,b),min(at(u-14.,b),at(u-17.,b)))));
+ return vec2(m,at(arc(f).x,q));}
+void main(){o=vec4(min(near(vec2(u.x*72.-36.,u.y*75.-15.)),1.),0,1);}`;
+const GF=`#version 300 es
+precision highp float;in vec2 f;uniform sampler2D F,S,Q,Z,Y,B,N;uniform vec2 res;uniform float team,k;uniform vec3 hot,tint,E;uniform float wd,dl;uniform vec4 ln,rw,rg;out vec4 o;
+const vec4 R[5]=vec4[5](${RG});
+vec3 ramp(float v){vec3 c=R[0].rgb;for(int i=0;i<4;i++)c=mix(c,R[i+1].rgb,clamp((v-R[i].a)/(R[i+1].a-R[i].a),0.,1.));return c;}
 float bar(float d){float a=max(fwidth(d),1e-4);return clamp((max(.09,a*.6)-abs(d))/a+.5,0.,1.);}
 // the painted lines of an NCAA women's court, in feet from the hoop
 // how far a spot is from the three-point line (minus is inside), and how far along the line from the corner
 vec2 arc(vec2 f){return f.y<4.63?vec2(abs(f.x)-21.656,f.x<0.?f.y+5.25:75.39-f.y):vec2(length(f)-22.146,9.88+22.146*(atan(f.x,f.y)+1.3604));}
-vec2 lines(vec2 f,float go){float x=abs(f.x),y=f.y,m=0.,q=smoothstep(-.12,0.,y+5.25)*step(x,25.1);
- m=max(m,bar(x-25.)*step(-5.35,y));m=max(m,bar(y+5.25)*step(x,25.1));m=max(m,bar(y-41.75)*step(x,25.1));
- m=max(m,bar(x-6.)*step(y,13.85)*q);m=max(m,bar(y-13.75)*step(x,6.1));m=max(m,bar(length(f-vec2(0,13.75))-6.)*step(13.75,y));m=max(m,bar(length(f-vec2(0,41.75))-6.));
- m=max(m,y>0.?bar(length(f)-4.):bar(x-4.)*step(-1.25,y));
- float u=y+5.25,b=step(6.,x)*step(x,6.67);m=max(m,b*max(step(7.,u)*step(u,8.),max(bar(u-11.),max(bar(u-14.),bar(u-17.)))));
- return vec2(m,bar(arc(f).x)*q);}
-void main(){vec2 u=vec2(f.x/52.+.5,(f.y+6.)/48.);float in_=step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5);vec2 a=texture(F,u).rg*in_,s=texture(S,u).rg*in_;float n=a.r+a.g,m=s.r+s.g;vec3 c;
+void main(){vec4 wt=texture(B,vec2(f.x/72.+.5,(f.y+15.)/75.));float L=texture(Y,vec2(.5-f.x/50.,(f.y+9.)/2.9)).r*step(abs(f.x),25.)*step(-9.,f.y)*step(f.y,-6.1),out_=max(max(abs(f.x)-25.,-5.25-f.y),0.),edge=1.-smoothstep(3.,8.5,out_);
+ // nothing to see out there
+ if(edge<=0.||f.y>56.){o=vec4(0,0,0,1);return;}
+ vec2 u=vec2(f.x/52.+.5,(f.y+6.)/48.);float in_=step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5);vec2 a=texture(F,u).rg*in_,s=texture(S,u).rg*in_;float n=a.r+a.g,m=s.r+s.g;vec3 c;
  if(team<.5){float b=pow(log(1.+m/55.)/log(1.+4400./55.),2.9);vec2 w=texture(Q,u).rg*in_;c=ramp((w.r+3.3)/(w.r+w.g+10.))*b*mix(1.,n/max(m,.5),.6)*2.3;}
  else{float b=1.-exp(-n*k);c=mix(vec3(.24,.13,1.),vec3(1.,.56,.17),a.r/max(n,1e-4))*b*1.25+mix(vec3(.12,.06,.6),vec3(.8,.3,.12),s.r/max(m,1e-4))*(1.-exp(-m*.22))*.16;}
  // the light falls on wood
- vec3 W=wood(f);float out_=max(max(abs(f.x)-25.,-5.25-f.y),0.),pool=exp(-dot(f-vec2(0,9.),f-vec2(0,9.))/520.),edge=1.-smoothstep(3.,8.5,out_);
+ vec3 W=wt.rgb*wt.rgb;float pool=exp(-dot(f-vec2(0,9.),f-vec2(0,9.))/520.);
  vec3 fl=out_>0.?tint*(.8+.4*W.g):W*vec3(1.28,.96,.68);
  // the painted lane comes with the lines
  fl=mix(fl,tint*1.5*(.7+.7*W.g),.82*ln.w*step(abs(f.x),6.)*step(-5.25,f.y)*step(f.y,13.75));float far=1.-smoothstep(24.,50.,f.y);c=c*mix(vec3(1.),W*2.2,.55)+fl*(.015+.060*pool)*edge*far;
- vec2 tilt=(vec2(rnd(vec2(floor(f.x/.42),floor(f.y/7.))),rnd(vec2(floor(f.x/.42),floor(f.y/7.)+9.)))-.5)*vec2(.006,.012);c+=min(texture(Z,gl_FragCoord.xy/res+tilt).rgb,vec3(60.))*(out_>0.?.10:.16)*(.65+W.g*.9)*edge*(1.-smoothstep(30.,52.,f.y));
+ vec2 tilt=vec2(wt.a-.5,.5*sin(wt.a*43.))*vec2(.006,.012);c+=min(texture(Z,gl_FragCoord.xy/res+tilt).rgb,vec3(60.))*(out_>0.?.10:.16)*(.65+W.g*.9)*edge*(1.-smoothstep(30.,52.,f.y));
 
  // the roof lights shine in the varnish, but only where no shots are, so they can't be taken for data
  {vec2 g=f+(f-E.xy)*46./max(E.z,1.)+tilt*vec2(70.,60.),h=abs(fract(g/vec2(17.,12.))-.5)*vec2(17.,12.);c+=W*vec3(1.,.93,.84)*exp(-h.x*h.x/4.5)*(.62+.38*exp(-h.y*h.y/7.))*.038*smoothstep(27.,34.,length(f))*step(out_,0.)*step(f.y,60.)*smoothstep(20.,34.,E.y);}
  float d=distance(f,hot.xy);c+=vec3(1.)*hot.z*(smoothstep(.16,.04,abs(d-1.5)));
- // the highlight: the rest of the floor dims and the last three feet inside the line light up from corner to corner
- vec2 z=arc(f);float on_=smoothstep(zn.x*83.+.01,zn.x*83.-3.,z.y)*step(-5.25,f.y)*step(out_,0.),in3=on_*smoothstep(-3.06,-2.94,z.x)*smoothstep(.06,-.06,z.x);
- c*=mix(1.,mix(.34,1.,in3),zn.y);c+=vec3(1.,.90,.72)*in3*zn.y*(.050+.035*W.g)*(1.+3.*exp(-pow((z.y-zn.x*83.+3.)/3.,2.))*step(zn.x,.999));
- vec2 p=lines(f,1.);float w=max(p.x*ln.w,p.y*ln.y);c=mix(c,vec3(1.,.93,.82)*(.17+.26*pool+dot(c,vec3(.25,.4,.2))*.75)*(1.+p.y*ln.y*(1.1+zn.y)),w*(1.-.8*smoothstep(26.,50.,f.y))*mix(1.,.45+.55*p.y,zn.y));
- c=mix(c,vec3(1.,.93,.82)*(.30+.30*zn.y),bar(z.x+3.)*on_*zn.z*step(.42,fract(z.y/1.7)));
- float L=texture(Y,vec2(.5-f.x/50.,(f.y+9.)/2.9)).r*step(abs(f.x),25.)*step(-9.,f.y)*step(f.y,-6.1);c=mix(c,vec3(1.,.93,.83)*(.13+.20*pool),L*wd*.86*min(1.,edge*1.6));
+ // the regions: rim, mid-range, long twos, threes. One lights up and the rest of the floor dims; each has its own bright edge
+ vec2 z=vec2(9.),sw=vec2(0.);float rr=length(f),fl_=step(-5.25,f.y)*step(out_,0.),dm=min(1.,rw.x+rw.y+rw.z+rw.w);
+ if(dm+dl>0.){z=arc(f);sw=smoothstep(rg.zw*83.+.01,rg.zw*83.-3.,vec2(z.y));
+ vec4 in4=vec4(smoothstep(.06,-.06,rr-4.*rg.x),smoothstep(-.06,.06,rr-4.)*smoothstep(-2.94,-3.06,z.x)*smoothstep(.5,-.5,rr-4.-19.*rg.y),smoothstep(-3.06,-2.94,z.x)*smoothstep(.06,-.06,z.x)*sw.x,smoothstep(-.06,.06,z.x)*sw.y)*fl_*rw;
+ float inz=in4.x+in4.y+in4.z+in4.w,flare=1.+3.*exp(-pow((z.y-rg.z*83.+3.)/3.,2.))*step(rg.z,.999);
+ c*=1.-.70*max(0.,dm-inz);c*=1.+.35*(in4.y+in4.w);c+=vec3(1.,.90,.72)*(.7+.5*W.g)*(in4.x*.02+in4.y*.012+in4.z*.055*flare+in4.w*.010*(1.-smoothstep(8.,17.,z.x)));}
+ vec2 pn=texture(N,vec2(f.x/72.+.5,(f.y+15.)/75.)).rg,p=vec2(bar(pn.x),bar(pn.y));float w=max(p.x*ln.w,p.y*ln.y);c=mix(c,vec3(1.,.93,.82)*(.17+.26*pool+dot(c,vec3(.25,.4,.2))*.75)*(1.+p.y*ln.y*(1.1+rw.z+rw.w)),w*(1.-.8*smoothstep(26.,50.,f.y))*mix(1.,.45+.55*p.y,dm));
+ float ed=bar(z.x+3.)*fl_*(1.-step(rr,4.)),da=step(.42,fract(z.y/1.7));c=mix(c,vec3(1.,.93,.82)*(.30+.30*max(rw.y,rw.z)),max(ed*sw.x*dl*da,max(ed*rw.y*step(rr,4.+19.*rg.y),bar(rr-4.*rg.x)*rw.x*fl_)));
+ c=mix(c,vec3(1.,.93,.83)*(.13+.20*pool),L*wd*.86*min(1.,edge*1.6));
  o=vec4(c,1.);}`;
 const GV=`#version 300 es
 uniform mat4 P;out vec2 f;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);f=vec2(mix(-36.,36.,q.x),mix(-15.,60.,q.y));gl_Position=P*vec4(f,0,1);}`;
 // backboard, rim and net: straight pieces with a real width in feet
 const HV=`#version 300 es
-layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform mat4 P;uniform vec2 res;uniform vec3 eye;uniform vec4 lit;uniform float now,zm,prog;out vec4 k;out vec4 ed;
-vec3 sw(vec3 p){float d=max(0.,10.-p.z)*(c.w>0.&&c.w<1.5?1.:0.);p.xy*=1.+.16*d*sin(now*9.+p.z*5.);return p;}
+layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform mat4 P;uniform vec2 res;uniform vec3 eye;uniform vec4 lit;uniform float now,zm,prog,wind;out vec4 k;out vec4 ed;
+vec3 sw(vec3 p){float d=max(0.,10.-p.z)*(c.w>0.&&c.w<1.5?1.:0.);p.xy*=1.+.16*wind*d*sin(now*9.+p.z*5.);return p;}
 void main(){vec4 A=P*vec4(sw(a.xyz),1),B=P*vec4(sw(b.xyz),1);vec2 d=(B.xy/B.w-A.xy/A.w)*res;float ln=length(d)*.5;d=ln>1e-4?normalize(d):vec2(1,0);vec4 C=(gl_VertexID&1)==0?A:B;float sd=float(gl_VertexID>>1)*2.-1.,w=a.w*zm/C.w*(b.w>1.5?abs(eye.y):1.),mn=1.3;float cv=min(1.,.35+w/mn);vec3 cc=c.w>2.5?c.rgb*lit.a:c.w>1.5?c.rgb*lit.rgb:c.w<0.?c.rgb*mix(.07,1.,smoothstep(-.012,.012,prog+c.w))*mix(.12,1.,smoothstep(.16,.42,length((C.xy/C.w-vec2(-.74,.30))*vec2(1.,1.3)))):c.rgb;k=b.w>.5?vec4(cc,b.w>2.5?1.:0.):vec4(cc*cv,.9*cv);
  if(eye.z>.5){vec2 o=a.xy-vec2(clamp(a.x,-21.,21.),clamp(a.y,-1.,40.));k*=1.-smoothstep(.12,.5,dot(o/max(length(o),.01),eye.xy));}w=max(w,mn);float en=float(gl_VertexID&1)*2.-1.,cp=eye.z>.5?0.:b.w<.5?w*.5:0.,x=eye.z>.5?w*.14:cp+1.;ed=vec4(sd*(w*.5+1.),w*.5,en*(ln*.5+x),eye.z>.5?1e5:ln*.5+cp)*C.w;gl_Position=vec4(C.xy+(vec2(-d.y,d.x)*sd*(w+2.)+d*en*x*2.)/res*C.w,C.zw);}`;
 const HF=`#version 300 es
 precision highp float;in vec4 k;in vec4 ed;uniform float g;out vec4 o;void main(){vec4 e=ed*gl_FragCoord.w;float a=smoothstep(-.85,.85,e.y-abs(e.x))*smoothstep(-.85,.85,e.w-abs(e.z));float m=max(k.r,max(k.g,k.b));o=vec4(k.rgb*g*mix(a,a*a*a,smoothstep(.5,2.5,m)),k.a*a);}`;
 // a seat, and the fan in it once the crowd has grown to that number
 const FV=`#version 300 es
-layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform mat4 P;uniform vec2 res,eye;uniform float now,zm,cnt;out vec2 q;out vec3 k;flat out vec4 h;out float g;
-void main(){vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float r=c.w,on=clamp((cnt-a.w)*.25,0.,1.),W=fract(now/17.+.379)*1.5-.25-b.z,wv=exp(-W*W*420.)*on;
- float up=wv*1.1+.07*sin(now*(1.6+r*2.)+r*60.)*step(.45,fract(r*7.3));vec4 C=P*vec4(a.xy,a.z+1.35+up,1);float s=2.*zm/C.w,px=max(.17,2.2/max(s,.01));q=on>0.?vec2(e.x*(1.35+px),e.y>0.?1.15+px:-2.1):vec2(e.x*(.62+px),e.y>0.?-.33+px-up:-1.57-px-up);gl_Position=vec4(C.xy+q*s/res*C.w,C.zw);
- k=c.rgb;h=vec4(r,on,wv,up);g=(.16+.84*exp(-b.w*.24))*(1.-smoothstep(.12,.5,dot(b.xy,eye)));if(g<.01)gl_Position=vec4(2,2,2,1);}`;
-const FF=`#version 300 es
-precision highp float;in vec2 q;in vec3 k;flat in vec4 h;in float g;uniform float vis;out vec4 o;
+layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform mat4 P;uniform vec2 res,eye;uniform float now,zm,cnt,cheer;out vec2 q;out vec3 k;flat out vec4 h;out float g;
+void main(){vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float r=c.w,on=clamp((cnt-a.w)*.25,0.,1.),W=fract(now/17.+.379)*1.5-.25-b.z,ch=cheer*step(fract(r*53.),.74),wv=max(exp(-W*W*420.),ch*(.72+.28*sin(now*(6.+r*5.)+r*50.)))*on;
+ float up=wv*1.1+.07*sin(now*(1.6+r*2.)+r*60.)*step(.45,fract(r*7.3));vec4 C=P*vec4(a.xy,a.z+1.35+up,1);float s=2.*zm/C.w,px=max(.05,1.5/max(s,.01));q=on>0.?vec2(e.x*1.2,e.y>0.?(wv>.3?1.05:.72):-2.05):vec2(e.x*(.62+px),e.y>0.?-.33+px-up:-1.57-px-up);gl_Position=vec4(C.xy+q*s/res*C.w,C.zw);
+ k=c.rgb;h=vec4(r,on,wv,up);g=(.20+.80*exp(-b.w*.17))*(1.-smoothstep(.12,.5,dot(b.xy,eye)));if(g<.01)gl_Position=vec4(2,2,2,1);}`;
+const ZF=`#version 300 es
+precision highp float;in vec2 u;uniform float w;out vec4 o;
 float box(vec2 p,vec2 b,float r){vec2 d=abs(p)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
 float seg(vec2 p,vec2 a,vec2 b,float r){vec2 e=p-a,d=b-a;return length(e-d*clamp(dot(e,d)/dot(d,d),0.,1.))-r;}
 float U(float a,float b){float h=clamp(.5+.5*(b-a)/.16,0.,1.);return mix(b,a,h)-.16*h*(1.-h);}
-void main(){float r=h.x,sf=max(.17,fwidth(q.x));vec2 p=q;p.x+=(fract(r*31.)-.5)*.5;float lean=(fract(r*19.)-.5)*.34,big=.84+.26*fract(r*23.);p.y+=.35;p/=big;p.y-=.35;p.x-=(p.y+1.)*lean*.4;
- float seat=1.-smoothstep(-sf,sf,box(q-vec2(0,-.95-h.w),vec2(.62,.62),.2));vec4 c=vec4(vec3(.0058,.0046,.0052)*(.35+.65*smoothstep(-1.4,-.35,q.y))*seat,seat);
- if(h.y<=0.){o=vec4(c.rgb*g,c.a*smoothstep(0.,.3,g))*vis;return;}
- // shoulders, chest and arms run into each other; the head is small and tilted
- vec2 m=vec2(abs(p.x),p.y);float sh=.50+.13*fract(r*13.),bd=U(seg(m,vec2(0,-.30),vec2(sh-.14,-.38),.20),box(p-vec2(0,-1.15),vec2(sh-.02,.86),.22));
- float pose=fract(r*41.);vec2 hp=vec2(sh-.02,-.42),el=vec2(sh+.13,-1.02),hd_=pose<.45?vec2(.13,-.98):pose<.62?vec2(.20,-.22):vec2(sh+.02,-1.6);float ar=min(seg(m,hp,el,.135),seg(m,el,hd_,.115)),am=9.;
- if(h.z>.3){ar=min(seg(m,hp,vec2(sh+.16,.12),.13),seg(m,vec2(sh+.16,.12),vec2(sh+.06,.80),.11));am=length(m-vec2(sh+.05,.90))-.125;}else if(pose<.62)am=length(m-hd_)-.13;
- vec2 hc=p-vec2(lean*.5+(fract(r*47.)-.5)*.10,.17+.05*fract(r*17.));float hd=length(hc*vec2(1.16,.98))-.285,nk=seg(p,vec2(0,-.12),vec2(hc.x-p.x+p.x,-.35)*vec2(0,1),.10);
- vec3 skin=mix(vec3(.085,.040,.020),vec3(.50,.29,.19),fract(r*5.7)),hair=mix(vec3(.010,.007,.006),vec3(.20,.12,.055),pow(fract(r*9.1),2.6));float st=fract(r*3.3),kind=fract(r*61.);
- float up=smoothstep(-1.35,.35,p.y),side=.62+.38*smoothstep(-.7,.7,p.x*(st-.5)*4.);vec3 shirt=k*(.55+.75*fract(r*71.))*(kind<.22?mix(1.,1.7,smoothstep(.03,-.03,abs(p.y+.74)-.13)):1.);
- vec3 f=shirt;float A=1.-smoothstep(-sf,sf,bd),a2=1.-smoothstep(-sf*.8,sf*.8,ar);f=mix(f,(kind>.6?skin:shirt)*.82,a2);A=max(A,a2);f*=1.-.42*smoothstep(.10,-.05,abs(ar)-.03)*step(bd,0.)*(1.-a2*.6);
- a2=1.-smoothstep(-sf*.7,sf*.7,min(am,nk));f=mix(f,skin*.9,a2);A=max(A,a2);
- float lg=step(.55,st)*(1.-smoothstep(-sf*.8,sf*.8,box(hc-vec2(0,-.13),vec2(.30,.34),.2)));f=mix(f,hair*.75,lg);A=max(A,lg);
- float H=1.-smoothstep(-sf*.75,sf*.75,hd),cap=step(kind,.13);vec2 fc=hc-vec2(lean*.12,-.055);float face=1.-smoothstep(-sf*.55,sf*.55,length(fc*vec2(1.30,1.02))-.235);
- f=mix(f,cap>.5?k*.8:hair,H);f=mix(f,skin*(1.12-.30*smoothstep(.05,-.22,fc.y)),face*step(.0,H));A=max(A,H);
- A*=h.y;f=f*(.10+.90*up)*side*.092+vec3(.006,.0045,.004)*smoothstep(.10,.30,hc.y)*H+vec3(.012,.009,.008)*(1.-H)*smoothstep(-.75,-.12,p.y)*(1.-smoothstep(-sf*1.4,sf*.4,-bd-.08));
- c=c*(1.-A)+vec4(f*A,A);
+void main(){vec2 cell=vec2(16.,8.)*u,id=floor(cell);cell=fract(cell);vec2 q=vec2(cell.x*3.-1.5,cell.y*3.5-2.1),p=q;float r=(mod(id.y,4.)*16.+id.x+.5)/64.,hz=step(3.5,id.y),sf=.024;vec3 k=vec3(w);r=fract(r*7.13+.017*id.x);p.x+=(fract(r*31.)-.5)*.34;float lean=(fract(r*19.)-.5)*.30,big=.86+.24*fract(r*23.);p.y+=.35;p/=big;p.y-=.35;p.x-=(p.y+1.)*lean*.4;
+ float st=fract(r*3.3),kind=fract(r*61.),pose=fract(r*41.),wide=.46+.12*fract(r*13.);vec2 m=vec2(abs(p.x),p.y);
+ // sloping shoulders over a chest, two arms, a neck and a head
+ float bd=U(seg(m,vec2(0,-.27),vec2(wide-.13,-.40),.17),box(p-vec2(0,-1.15),vec2(wide-.03,.84),.20));
+ vec2 hp=vec2(wide-.02,-.46),el=vec2(wide+.12,-1.02),hn=pose<.40?vec2(.13,-1.0):pose<.58?vec2(.17,-.30):vec2(wide+.02,-1.6);float ar,am=9.;
+ if(hz>.5){float a=sign(p.x)*(fract(r*83.)-.5)*.22;el=vec2(wide+.15,.05);hn=vec2(wide+.02+a,.70);ar=min(seg(m,hp,el,.115),seg(m,el,hn,.09));am=length(m-hn-vec2(0,.10))-.115;}
+ else{ar=min(seg(m,hp,el,.125),seg(m,el,hn,.10));if(pose<.58)am=length(m-hn)-.115;}
+ vec2 hc=p-vec2(lean*.4+(fract(r*47.)-.5)*.08,.17+.04*fract(r*17.));float hd=length(hc*vec2(1.20,1.))-.262,nk=box(p-vec2(hc.x-p.x+p.x,-.16)*vec2(0,1),vec2(.09,.13),.05);
+ vec3 skin=mix(vec3(.10,.050,.026),vec3(.56,.34,.23),fract(r*5.7)),hair=mix(vec3(.012,.008,.007),vec3(.26,.15,.065),pow(fract(r*9.1),2.4));if(kind>.9)hair=vec3(.30,.28,.26);
+ vec3 shirt=k*(.70+.60*fract(r*71.));shirt=kind<.20?mix(shirt,shirt*.6+.16,step(abs(p.y+.80),.12)):kind<.34?mix(shirt,shirt*.35,step(.5,fract(p.y*3.6))):shirt;
+ // soft shade around each person keeps the rows apart
+ float all=min(min(bd,ar),hd),A=(1.-smoothstep(0.,.20,all))*.72;vec3 f=vec3(0);
+ float a2=1.-smoothstep(-sf,sf,bd);f=mix(f,shirt,a2);A=max(A,a2);
+ a2=1.-smoothstep(-sf,sf,ar);float bare=step(.55,kind);f=mix(f*(1.-.35*(1.-smoothstep(0.,.10,abs(ar-.03)))),mix(shirt*.88,skin*.92,bare),a2);A=max(A,a2);
+ a2=1.-smoothstep(-sf,sf,min(am,nk));f=mix(f,skin*.86,a2);A=max(A,a2);
+ // long hair falls beside the face; short hair and caps sit on top of it
+ float lg=step(.52,st)*(1.-smoothstep(-sf,sf,box(hc-vec2(0,-.14),vec2(.285,.34),.2)));f=mix(f,hair*.8,lg);A=max(A,lg);
+ float H=1.-smoothstep(-sf,sf,hd),cap=step(kind,.12),lineY=.055+.05*fract(r*37.)-hc.x*hc.x*(st>.52?.6:2.2);
+ vec3 face=skin*(1.10-.30*smoothstep(.02,-.24,hc.y))*(1.-.12*smoothstep(.05,.22,abs(hc.x)));
+ float top=smoothstep(-sf*.7,sf*.7,hc.y-lineY);f=mix(f,mix(face,cap>.5?k*.9:hair,top),H*(1.-step(.52,st)*smoothstep(.17,.23,abs(hc.x))*.85));A=max(A,H);
+ // light comes from the court and the roof: heads and shoulders catch it, laps stay dark
+ float up=smoothstep(-1.45,.05,p.y),side=.72+.28*smoothstep(-.6,.6,p.x*(st-.5)*4.);f*=(.12+.88*up)*side;o=vec4(f*min(1.,A)/1.4,A)*step(-1.42,-abs(q.x));}`;
+const FF=`#version 300 es
+precision highp float;in vec2 q;in vec3 k;flat in vec4 h;in float g;uniform sampler2D A,K;uniform float vis;out vec4 o;
+void main(){float r=h.x;if(h.y<=0.){vec2 d=abs(q-vec2(0,-.95))-.42;float sf=clamp(fwidth(q.x)*.7,.02,.2),seat=1.-smoothstep(-sf,sf,length(max(d,0.))+min(max(d.x,d.y),0.)-.2);o=vec4(vec3(.0058,.0046,.0052)*(.35+.65*smoothstep(-1.4,-.35,q.y))*seat*g,seat*smoothstep(0.,.3,g))*vis;return;}
+ float id=floor(r*63.99),fx=fract(r*517.)<.5?-1.:1.;vec2 c=vec2((q.x*fx+1.5)/3.,(q.y+2.1)/3.5),uv=(vec2(mod(id,16.),floor(id/16.)+(h.z>.3?4.:0.))+clamp(c,.01,.99))/vec2(16.,8.);
+ vec4 a=texture(A,uv);vec3 f=(a.rgb+k*max(0.,texture(K,uv).r-a.r))*.217*(.75+.5*fract(r*71.));
  // now and then somebody films
- float ph=step(.988,fract(r*97.))*h.y;c.rgb+=vec3(.55,.62,.70)*ph*exp(-dot(p-vec2(.12,-.35),p-vec2(.12,-.35))*46.);
- o=vec4(c.rgb*g,c.a*smoothstep(0.,.3,g))*vis;}`;
+ if(fract(r*97.)>.988)f+=vec3(.55,.62,.70)*exp(-dot(q-vec2(.12,-.35),q-vec2(.12,-.35))*46.);
+ o=vec4(f*g,a.a*smoothstep(0.,.3,g))*vis*h.y;}`;
 // a shot in the air: a short ribbon of light on its way to the hoop
 const AV=`#version 300 es
 layout(location=0) in vec4 a;uniform mat4 P;uniform vec2 res;uniform float now,w,len;out vec3 v;out float m;out float z;
@@ -675,13 +706,18 @@ precision highp float;in vec2 u;uniform sampler2D s,b1,b2;uniform float bl;out v
 void main(){vec3 a=texture(s,u).rgb;vec3 c=mix(vec3(0),a,lessThan(abs(a),vec3(6e4)))+(texture(b1,u).rgb*.16+texture(b2,u).rgb*.11)*bl;c=pow(1.-exp(-c*1.55),vec3(1./2.2));float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)/255.;o=vec4(1.-(1.-c)*(1.-vec3(.051,.035,.031))+n-.002,1.);}`;
 
 async function Court(cv,ppf){
-  const gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});if(!gl||!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')))return null;
+  const gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:FIX,powerPreference:'high-performance'});if(!gl||!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')))return null;
   // all programs are handed to the graphics card at once, and the page stays free while it works on them
-  const par=gl.getExtension('KHR_parallel_shader_compile'),raw=[[PV,PF],[QV,DF],[QV,BF],[GV,GF],[AV,AF],[QV,CF],[HV,HF],[LV,LF],[FV,FF]].map(v=>{const p=gl.createProgram(),h=v.map((s,i)=>{const h=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);return h});gl.linkProgram(p);return{p,h}});
+  const par=gl.getExtension('KHR_parallel_shader_compile'),raw=[[PV,PF],[QV,DF],[QV,BF],[GV,GF],[AV,AF],[QV,CF],[HV,HF],[LV,LF],[FV,FF],[QV,WF],[QV,NF],[QV,ZF]].map(v=>{const p=gl.createProgram(),h=v.map((s,i)=>{const h=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);return h});gl.linkProgram(p);return{p,h}});
   if(par&&!FIX)await new Promise(r=>{const f=()=>raw.every(q=>gl.getProgramParameter(q.p,par.COMPLETION_STATUS_KHR))?r():setTimeout(f,10);f()});
-  const [pp,pd,pb,pg,pa,pc,ph,pl,pf]=raw.map(({p,h})=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(h.map(x=>gl.getShaderInfoLog(x)).join()+gl.getProgramInfoLog(p));const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}}),none=gl.createVertexArray();
-  const tex=(w,h)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
-  const fw=52*ppf,fh=48*ppf,F=tex(fw,fh),S1=tex(fw>>2,fh>>2),S2=tex(fw>>3,fh>>3),S3=tex(fw>>3,fh>>3),S4=tex(fw>>3,fh>>3);let T=null,W=0,H=0,n=0,team=0,sg=.05;
+  const [pp,pd,pb,pg,pa,pc,ph,pl,pf,pw,pn,pz]=raw.map(({p,h})=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(h.map(x=>gl.getShaderInfoLog(x)).join()+gl.getProgramInfoLog(p));const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}}),none=gl.createVertexArray();
+  // shots need two channels, the picture three small ones; an older card gets the full size
+  const full=[gl.RGBA16F,gl.RGBA],fits=k=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,k[0],8,8,0,k[1],gl.HALF_FLOAT,null);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.deleteTexture(t);gl.deleteFramebuffer(f);return ok?k:full},TWO=fits([gl.RG16F,gl.RG]),SMALL=fits([gl.R11F_G11F_B10F,gl.RGB]);
+  const tex=(w,h,k=SMALL)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,k[0],w,h,0,k[1],gl.HALF_FLOAT,null);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
+  const fw=52*ppf,fh=48*ppf,F=tex(fw,fh,TWO),S1=tex(fw>>2,fh>>2,TWO),S2=tex(fw>>3,fh>>3,TWO),S3=tex(fw>>3,fh>>3,TWO),S4=tex(fw>>3,fh>>3,TWO);let T=null,W=0,H=0,w0=0,h0=0,n=0,team=0,sg=.05;
+  // pictures painted once and only read later: the boards, the distances to the painted lines, and a sheet of fans (skin and hair, then with white shirts)
+  const once=(p,w,h,mip,set)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.viewport(0,0,w,h);gl.useProgram(p.p);set?.(p.u);gl.bindVertexArray(none);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LOD,mip)}gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t};
+  const boards=once(pw,2048,2048,9),paint=once(pn,2048,2048,0),fanA=once(pz,2048,1024,3,u=>gl.uniform1f(u.w,0)),fanK=once(pz,2048,1024,3,u=>gl.uniform1f(u.w,1));{const an=gl.getExtension('EXT_texture_filter_anisotropic');gl.bindTexture(gl.TEXTURE_2D,boards);if(an)gl.texParameteri(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4)}
   const pv=gl.createVertexArray(),pbuf=gl.createBuffer(),av=gl.createVertexArray(),abuf=gl.createBuffer(),AMAX=1800,arcs=new Float32Array(AMAX*4).fill(0);let ap=0,dirty=[AMAX,0];
   gl.bindVertexArray(pv);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
   gl.bindVertexArray(av);gl.bindBuffer(gl.ARRAY_BUFFER,abuf);for(let i=0;i<AMAX;i++)arcs[i*4+2]=1e-3;gl.bufferData(gl.ARRAY_BUFFER,arcs,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(0,1);gl.bindVertexArray(none);
@@ -722,37 +758,39 @@ async function Court(cv,ppf){
       pass(pd,F,S1,1/fw,1/fh);pass(pd,S1,S2,.5/S1.w,.5/S1.h);const q=team?.9:.22;pass(pb,S2,S3,q/S2.w,0);pass(pb,S3,S2,0,q/S2.h);if(!team){pass(pb,S2,S3,1.15/S2.w,0);pass(pb,S3,S4,0,1.15/S2.h)}},
     fire(x,y,m,t,one=0){const i=ap;ap=(ap+1)%AMAX;arcs[i*4]=x;arcs[i*4+1]=y;arcs[i*4+2]=(m?1:-1)*(t+1);arcs[i*4+3]=one;dirty=[Math.min(dirty[0],i),Math.max(dirty[1],i+1)]},
     calm(){for(let i=0;i<AMAX;i++)arcs[i*4+2]=1e-3;dirty=[0,AMAX]},
-    size(w,h){w=Math.max(16,w|0);h=Math.max(16,h|0);if(w===W&&h===H)return;W=cv.width=w;H=cv.height=h;if(T)T.forEach(t=>{gl.deleteTexture(t.t);gl.deleteFramebuffer(t.f)});T=[tex(w,h),tex(w>>2||1,h>>2||1),tex(w>>2||1,h>>2||1),tex(w>>4||1,h>>4||1),tex(w>>4||1,h>>4||1),tex(w>>2||1,h>>2||1),tex(w>>2||1,h>>2||1)]},
-    draw(P,{now=0,hot=[0,0,0],ln=[0,0,1,0],hg=1,zm=1,bl=1,aw=1.4,len=.62,ag=1,k=.3,cnt=0,az=0,vis=1,zn=[0,0,0],tint=[.066,.056,.052],red=0,prog=1,E=[0,90,45]}={}){
+    // the canvas keeps its size; only the picture behind it gets coarser when the computer is slow, so nothing jumps
+    size(w,h,q=1){w=Math.max(16,w|0);h=Math.max(16,h|0);if(w!==W||h!==H){W=cv.width=w;H=cv.height=h}const a=Math.max(16,w*q|0),b=Math.max(16,h*q|0);if(a===w0&&b===h0)return;w0=a;h0=b;if(T)T.forEach(t=>{gl.deleteTexture(t.t);gl.deleteFramebuffer(t.f)});T=[tex(a,b),tex(a>>2||1,b>>2||1),tex(a>>2||1,b>>2||1),tex(a>>4||1,b>>4||1),tex(a>>4||1,b>>4||1),tex(a>>2||1,b>>2||1),tex(a>>2||1,b>>2||1)]},
+    draw(P,{now=0,hot=[0,0,0],ln=[0,0,1,0],hg=1,zm=1,bl=1,aw=1.4,len=.62,ag=1,k=.3,cnt=0,az=0,vis=1,rw=[0,0,0,0],rg=[1,1,1,1],dl=0,cheer=0,wind=1,fly=true,tint=[.066,.056,.052],red=0,prog=1,E=[0,90,45]}={}){
       if(dirty[1]>dirty[0]){gl.bindBuffer(gl.ARRAY_BUFFER,abuf);gl.bufferSubData(gl.ARRAY_BUFFER,dirty[0]*16,arcs,dirty[0]*4,(dirty[1]-dirty[0])*4);dirty=[AMAX,0]}
       // everything above the floor: the stand and the board, trails, balls dropping through, the rim and net, then all other balls
       const air=(P,w,h,q,mir)=>{gl.enable(gl.BLEND);
-        const over=()=>gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA),balls=n=>{if(ag<=0)return;over();gl.useProgram(pl.p);gl.bindVertexArray(lv);gl.uniformMatrix4fv(pl.u.P,false,P);gl.uniform1f(pl.u.now,now);gl.uniform1f(pl.u.zm,zm*q);gl.uniform1f(pl.u.net,n);gl.uniform1f(pl.u.g,Math.min(1,ag*2.2));gl.drawArrays(gl.POINTS,0,AMAX)};
-        over();gl.useProgram(ph.p);gl.bindVertexArray(hv);gl.uniformMatrix4fv(ph.u.P,false,P);gl.uniform2f(ph.u.res,w,h);gl.uniform1f(ph.u.now,now);gl.uniform1f(ph.u.zm,zm*q);gl.uniform4f(ph.u.lit,...tint,red);gl.uniform1f(ph.u.prog,prog);gl.uniform1f(ph.u.g,mir?hg*.25:hg);gl.uniform3f(ph.u.eye,Math.sin(az),Math.cos(az),0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,RIM);
-        if(ag>0){gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(pa.p);gl.bindVertexArray(av);gl.uniformMatrix4fv(pa.u.P,false,P);gl.uniform2f(pa.u.res,w,h);gl.uniform1f(pa.u.now,now);gl.uniform1f(pa.u.w,Math.max(.7,aw*q));gl.uniform1f(pa.u.len,len);gl.uniform1f(pa.u.g,mir?ag*.35:ag);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,54,AMAX)}
+        const over=()=>gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA),balls=n=>{if(ag<=0||!fly)return;over();gl.useProgram(pl.p);gl.bindVertexArray(lv);gl.uniformMatrix4fv(pl.u.P,false,P);gl.uniform1f(pl.u.now,now);gl.uniform1f(pl.u.zm,zm*q);gl.uniform1f(pl.u.net,n);gl.uniform1f(pl.u.g,Math.min(1,ag*2.2));gl.drawArrays(gl.POINTS,0,AMAX)};
+        over();gl.useProgram(ph.p);gl.bindVertexArray(hv);gl.uniformMatrix4fv(ph.u.P,false,P);gl.uniform2f(ph.u.res,w,h);gl.uniform1f(ph.u.now,now);gl.uniform1f(ph.u.wind,wind);gl.uniform1f(ph.u.zm,zm*q);gl.uniform4f(ph.u.lit,...tint,red);gl.uniform1f(ph.u.prog,prog);gl.uniform1f(ph.u.g,mir?hg*.25:hg);gl.uniform3f(ph.u.eye,Math.sin(az),Math.cos(az),0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,RIM);
+        if(ag>0&&fly){gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(pa.p);gl.bindVertexArray(av);gl.uniformMatrix4fv(pa.u.P,false,P);gl.uniform2f(pa.u.res,w,h);gl.uniform1f(pa.u.now,now);gl.uniform1f(pa.u.w,Math.max(.7,aw*q));gl.uniform1f(pa.u.len,len);gl.uniform1f(pa.u.g,mir?ag*.35:ag);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,54,AMAX)}
         balls(1);over();gl.useProgram(ph.p);gl.bindVertexArray(hn);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,SN-RIM);balls(0);gl.disable(gl.BLEND);gl.bindVertexArray(none)};
       // its mirror image under the floor, small and smeared along the boards
       const Z=T[5],Pm=Float32Array.from(P,(v,i)=>i>7&&i<12?-v:v);gl.bindFramebuffer(gl.FRAMEBUFFER,Z.f);gl.viewport(0,0,Z.w,Z.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);air(Pm,Z.w,Z.h,.25,true);pass(pb,Z,T[6],.35/Z.w,0);pass(pb,T[6],Z,0,1.1/Z.h);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,T[0].f);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(pg.p);gl.uniformMatrix4fv(pg.u.P,false,P);[F.t,S2.t,S4.t,Z.t,ink].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.activeTexture(gl.TEXTURE0);gl.uniform1f(pg.u.wd,vis);gl.uniform3fv(pg.u.tint,tint);gl.uniform3fv(pg.u.E,E);['F','S','Q','Z','Y'].forEach((n,i)=>gl.uniform1i(pg.u[n],i));gl.uniform2f(pg.u.res,W,H);gl.uniform1f(pg.u.team,team);gl.uniform1f(pg.u.k,k);gl.uniform3fv(pg.u.hot,hot);gl.uniform4fv(pg.u.ln,ln);gl.uniform3fv(pg.u.zn,zn);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,T[0].f);gl.viewport(0,0,w0,h0);gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(pg.p);gl.uniformMatrix4fv(pg.u.P,false,P);[F.t,S2.t,S4.t,Z.t,ink,boards,paint].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});gl.activeTexture(gl.TEXTURE0);gl.uniform1f(pg.u.wd,vis);gl.uniform3fv(pg.u.tint,tint);gl.uniform3fv(pg.u.E,E);['F','S','Q','Z','Y','B','N'].forEach((n,i)=>gl.uniform1i(pg.u[n],i));gl.uniform2f(pg.u.res,w0,h0);gl.uniform1f(pg.u.team,team);gl.uniform1f(pg.u.k,k);gl.uniform3fv(pg.u.hot,hot);gl.uniform4fv(pg.u.ln,ln);gl.uniform4fv(pg.u.rw,rw);gl.uniform4fv(pg.u.rg,rg);gl.uniform1f(pg.u.dl,dl);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
       if(vis>.01){if(Math.abs(az-sorted)>.2)dress(az);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-        {gl.useProgram(ph.p);gl.uniform3f(ph.u.eye,Math.sin(az),Math.cos(az),1);gl.bindVertexArray(stv);gl.uniformMatrix4fv(ph.u.P,false,P);gl.uniform2f(ph.u.res,W,H);gl.uniform1f(ph.u.now,0);gl.uniform1f(ph.u.zm,zm);gl.uniform4f(ph.u.lit,...tint,red);gl.uniform1f(ph.u.prog,prog);gl.uniform1f(ph.u.g,vis);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,STN)}
-        gl.useProgram(pf.p);gl.bindVertexArray(fv);gl.uniformMatrix4fv(pf.u.P,false,P);gl.uniform2f(pf.u.res,W,H);gl.uniform2f(pf.u.eye,Math.sin(az),Math.cos(az));gl.uniform1f(pf.u.now,now);gl.uniform1f(pf.u.zm,zm);gl.uniform1f(pf.u.cnt,cnt);gl.uniform1f(pf.u.vis,vis);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,CAP);gl.disable(gl.BLEND);gl.bindVertexArray(none)}
-      air(P,W,H,1);
-      pass(pb,T[0],T[1],.8/T[1].w,0);pass(pb,T[1],T[2],0,.8/T[2].h);pass(pb,T[2],T[3],.8/T[3].w,0);pass(pb,T[3],T[4],0,.8/T[4].h);
+        {gl.useProgram(ph.p);gl.uniform3f(ph.u.eye,Math.sin(az),Math.cos(az),1);gl.bindVertexArray(stv);gl.uniformMatrix4fv(ph.u.P,false,P);gl.uniform2f(ph.u.res,w0,h0);gl.uniform1f(ph.u.now,0);gl.uniform1f(ph.u.zm,zm);gl.uniform4f(ph.u.lit,...tint,red);gl.uniform1f(ph.u.prog,prog);gl.uniform1f(ph.u.g,vis);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,STN)}
+        gl.useProgram(pf.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fanK);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fanA);gl.uniform1i(pf.u.A,0);gl.uniform1i(pf.u.K,1);gl.bindVertexArray(fv);gl.uniformMatrix4fv(pf.u.P,false,P);gl.uniform2f(pf.u.res,w0,h0);gl.uniform1f(pf.u.cheer,cheer);gl.uniform2f(pf.u.eye,Math.sin(az),Math.cos(az));gl.uniform1f(pf.u.now,now);gl.uniform1f(pf.u.zm,zm);gl.uniform1f(pf.u.cnt,cnt);gl.uniform1f(pf.u.vis,vis);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,CAP);gl.disable(gl.BLEND);gl.bindVertexArray(none)}
+      air(P,w0,h0,1);
+      pass(pd,T[0],T[1],1/w0,1/h0);pass(pb,T[1],T[6],.8/T[1].w,0);pass(pb,T[6],T[2],0,.8/T[2].h);pass(pb,T[2],T[3],.8/T[3].w,0);pass(pb,T[3],T[4],0,.8/T[4].h);
       gl.useProgram(pc.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);[T[0],T[2],T[4]].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t.t)});gl.uniform1i(pc.u.s,0);gl.uniform1i(pc.u.b1,1);gl.uniform1i(pc.u.b2,2);gl.uniform1f(pc.u.bl,bl);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0)}
   }
 }
 // the box score: made, taken and percent, with the bar in the floor's own colors
 const rows=[...document.querySelectorAll('#box tr')].map(t=>[...t.children].slice(1)),pct=(a,b)=>b?(a/b*100).toFixed(1).replace('100.0','100')+'%':'–',hue=v=>KIT.css(v);
-function score(S,team){S.forEach(([a,b],i)=>{const [bar,pc,of]=rows[i],q=b?a/b*100:0;bar.firstChild.style.background=b?`linear-gradient(90deg,${team?'#ffa54a':hue(a/b)} ${q}%,${team?'#6a4fe0':'rgba(251,246,238,.16)'} ${q}%)`:'';pc.textContent=pct(a,b);of.textContent=`${fmt(a)} of ${fmt(b)}`})}
+// a percentage needs ten shots and a make while the season runs, so the first misses don't read as 0%
+function score(S,team,end=true){S.forEach(([a,b],i)=>{const [bar,pc,of]=rows[i],q=b?a/b*100:0,on=b>0&&(end||b>=10&&a>0);bar.firstChild.style.background=on?`linear-gradient(90deg,${team?'#ffa54a':hue(a/b)} ${q}%,${team?'#6a4fe0':'rgba(251,246,238,.16)'} ${q}%)`:'';pc.textContent=on?pct(a,b):'–';of.textContent=`${fmt(a)} of ${fmt(b)}`})}
 (async()=>{
 let sel=-1,list=null,L=N,cells=null,t0=0,dur=13000,cur=0,above=0,want=0,drag=0,dragV=0,hot=[0,0,0],shown=0,lastFire=0,V0=null,clock0=performance.now(),carry=0,seat=0,AZ=0;
 if(/above/.test(hash))want=above=1;
 // the headline is on the screen before the graphics card starts up
 if(!FIX)await new Promise(r=>{try{new PerformanceObserver(l=>{if(l.getEntriesByName('first-contentful-paint').length)r()}).observe({type:'paint',buffered:true})}catch(e){}setTimeout(r,600)});
 const got=typeof DecompressionStream==='undefined'?null:unpack(),C=got&&await Court($('c'),32);
-if(!C){document.body.classList.add('nogl');$('hero').classList.add('on');$('still').src='court-still.jpg';score([[286216,707416],[74029,240816],[4432,12983]],0);return}
+if(!C){document.body.classList.add('nogl');$('hero').classList.add('on');$('still').src='court-still.jpg';score([[286216,707416],[97452,165024],[110303,288593],[4432,12983],[74029,240816]],0);return}
 await got;
 const NU=D.t.findIndex(t=>t[0]==='Northwestern'),slug=n=>n.toLowerCase().replace(/[^a-z]+/g,'-'),paintOf=c=>{const v=rgb('#'+c).map(lin),y=.21*v[0]+.72*v[1]+.07*v[2],m=Math.min(.056/Math.max(y,.004),.30/Math.max(...v,.01));return v.map(x=>x*m)},PLAIN_=[.062,.054,.051];let tint=[...PLAIN_],goal=PLAIN_;
 clock0=performance.now();
@@ -762,50 +800,69 @@ const letter=()=>C.words(...(sel<0?['WOMEN’S BASKETBALL','2025–26 SEASON']:[
 // how many shots have gone up at each moment: one, two, three, then faster and faster until the season is pouring in
 let pace=null;const tempo=(L,dur,t1,r0,pw)=>{const n=600,run=R=>{const c=[.55],r=[];for(let i=0;i<n;i++){const v=r0*Math.pow(R/r0,Math.min(1,(i+.5)/n*dur/t1)**pw);r.push(v);c.push(c[i]+v*dur/n)}return{c,r}};let a=r0,b=L*5,q;for(let i=0;i<40;i++){const R=Math.sqrt(a*b);q=run(R);q.c[n]<L?a=R:b=R}q.c[n]=L;
   return u=>{const x=Math.max(0,Math.min(1,u))*n,i=Math.min(n-1,x|0);return[q.c[i]+(q.c[i+1]-q.c[i])*(x-i),q.r[i]]}};
-// the last three feet inside the arc are 1, the first three feet behind it are 2
-const ZONE=Uint8Array.from({length:4096},(_,c)=>{const y=(c/51|0)-5,x=Math.abs(c%51-25),d=y<4.63?x-21.656:Math.hypot(x,y)-22.146;return d>=-3&&d<0?1:d>=0&&d<=3?2:0});
+// every shot belongs to one region: a three, or by its spot a long two (last three feet inside the arc), at the rim (within four feet) or mid-range
+const SPOT=Uint8Array.from({length:4096},(_,c)=>{const y=(c/51|0)-5,x=Math.abs(c%51-25),r=Math.hypot(x,y),d=y<4.63?x-21.656:r-22.146;return d>=-3&&d<0?3:r<=4?1:2}),where=v=>v>>13&1?4:SPOT[v&4095];
 // adds the new shots to the box score
-let S=[[0,0],[0,0],[0,0]],seen=0,wrote=0;const count=(k,ms)=>{if(k===seen)return;for(let j=seen;j<k;j++){const v=V[list?list[j]:j],m=v>>12&1;S[0][0]+=m;S[0][1]++;if(v>>13&1){S[1][0]+=m;S[1][1]++}else if(ZONE[v&4095]===1){S[2][0]+=m;S[2][1]++}}seen=k;if(k<40||k===L||ms-wrote>90){wrote=ms;score(S,sel>=0)}};
+const none=()=>[0,1,2,3,4].map(()=>[0,0]);let S=none(),seen=0,wrote=0;const count=(k,ms)=>{if(k===seen)return;for(let j=seen;j<k;j++){const v=V[list?list[j]:j],m=v>>12&1,z=S[where(v)];S[0][0]+=m;S[0][1]++;z[0]+=m;z[1]++}seen=k;if(k<40||k===L||ms-wrote>90){wrote=ms;score(S,sel>=0,k===L)}};
 function choose(k,ms){sel=k;$('all').setAttribute('aria-pressed',k<0);$('nw').setAttribute('aria-pressed',k===NU);$('team').value=k<0||k===NU?-1:k;$('team').classList.toggle('on',k>=0&&k!==NU);$('hero').classList.toggle('pick',k>=0);goal=k<0?PLAIN_:paintOf(FANS.home[k][3]||'777777');if(FIX)tint=[...goal];letter();$('top').firstChild.textContent=k<0?'The long two is dead':`${D.t[k][0]} took ${FANS.home[k][2]} long two${FANS.home[k][2]===1?'':'s'}`;list=null;if(k>=0){list=[];for(let i=0;i<N;i++)if(TM[i]===k)list.push(i)}L=list?list.length:N;const P=new Float32Array(L*3);for(let j=0;j<L;j++){const i=list?list[j]:j;P[j*3]=X[i];P[j*3+1]=Y[i];P[j*3+2]=M[i]}
-  C.load(P,k>=0);C.calm();if(FIX)for(let j=0;j<(k<0?1000:700);j++){const r=Math.random()*L|0,i=list?list[r]:r;if(Y[i]<42)C.fire(X[i],Y[i],M[i],10-Math.random()*2.3)}tally();t0=ms;dur=k<0?15000:7000;pace=k<0?tempo(L,15,7,1.2,1.9):tempo(L,7,3.5,1.6,1.8);cur=0;lastFire=0;shown=0;$('lab').style.opacity=$('tags').style.opacity=0;pt0=-1e9;hush=0;hot[2]=0;$('tip').style.opacity=0;
-  $('sub').textContent=k<0?'Every shot, 2025–26 women’s college season':'Every shot, 2025–26 season';S=[[0,0],[0,0],[0,0]];seen=0;
+  C.load(P,k>=0);C.calm();if(FIX&&!CAL)for(let j=0;j<(k<0?1000:700);j++){const r=Math.random()*L|0,i=list?list[r]:r;if(Y[i]<42)C.fire(X[i],Y[i],M[i],10-Math.random()*2.3)}tally();t0=ms;dur=k<0?15000:7000;pace=k<0?tempo(L,15,7,1.2,1.9):tempo(L,7,3.5,1.6,1.8);cur=0;lastFire=0;shown=0;pt0=-1e9;act=-1;fresh=ms>0;dk=fk=-1;airT=ms;hot[2]=0;$('tip').style.opacity=0;
+  $('sub').textContent=k<0?'Every shot, 2025–26 women’s college season':'Every shot, 2025–26 season';S=none();seen=0;
   document.querySelector('.key').dataset.team=k<0?0:1;$('kn').textContent=k<0?'= 10,000 fans':'= 10 fans, average home game';
-  // what the two callouts on the floor say
-  const T=[0,0,0,0];for(let j=0;j<L;j++){const v=V[list?list[j]:j],z=ZONE[v&4095],m=v>>12&1;if(v>>13&1){if(z===2){T[2]++;T[3]+=m}}else if(z===1){T[0]++;T[1]+=m}}
-  const say=(n,name,m)=>`<b>${fmt(n)}</b><span>${name}</span>`+(n?`<span>${k<0?`<i class="dot" style="background:${hue(m/n)}"></i>`:''}${Math.round(m/n*100)}% made</span>`:'');
-  $('tags').innerHTML=`<div class="tag">${say(T[0],T[0]===1?'long two':'long twos',T[1])}</div>`+(k<0?`<div class="tag">${say(T[2],'threes, one step back',T[3])}</div>`:'');if(k<0&&T[0]!==12983||k>=0&&T[0]!==FANS.home[k][2])console.error('long twos do not match',T);
+  // what the four callouts say
+  const T=none();for(let j=0;j<L;j++){const v=V[list?list[j]:j],z=T[where(v)];z[0]+=v>>12&1;z[1]++}
+  $('tags').innerHTML=T.slice(1).map(([m,n],i)=>`<div class="tag"><b>${fmt(n)}</b><span>${NAMES[i]}</span>${n?`<span>${k<0?`<i class="dot" style="background:${hue(m/n)}"></i>`:''}${Math.round(m/n*100)}% made<i class="pts"> = ${((i===3?3:2)*m/n).toFixed(2)} points a shot</i></span>`:''}</div>`).join('');boxes=null;if(k<0&&T[3][1]!==12983||k>=0&&T[3][1]!==FANS.home[k][2]||T[1][1]+T[2][1]+T[3][1]+T[4][1]!==L)console.error('regions do not match',T);
   C.crowd(k<0?null:FANS.home[k][3]);seat=FIX?1e9:0}
-function view(ms){const s=above*above*(3-2*above);AZ=(drag+(FIX?.06:Math.sin((ms-clock0)/9000)*.2*(1-s)))*(1-s);$('hero').classList.toggle('up',above>.5);return SEAT.aim($('stage').clientWidth,$('stage').clientHeight,AZ,s)}
-// two callouts on the floor: they stand beside their spot, or below it when the court is turned and there is no room
-function label(v){const w=$('stage').clientWidth,h=$('stage').clientHeight,g=$('lab'),mid=$('hero').classList.contains('mid'),small=w<700,up=above>.5,P=(r,a)=>{const q=v.put(Math.sin(a)*r,Math.cos(a)*r,0);return[q[0]*w,q[1]*h]},fit=(x,a,b)=>Math.max(a,Math.min(b,x));let out='';
-  [...$('tags').children].forEach((t,i)=>{const W=t.offsetWidth,H=t.offsetHeight,p=i?P(24.8,up?.95:mid?1.02:.62):P(20.6,up?-.62:-.55),lo=16,hi=w-W-(small?14:62);let x,y,X,Y;
-    if(small){x=i?14:hi;y=h-H-6;X=i?x+W*.5:x+W*.4;Y=y-3}
-    else{x=i?fit(w*.3,p[0]-190,p[0]-60)-W:fit(w*.8,p[0]+60,p[0]+190);y=p[1]+h*(i?(mid?.05:.035):up?(mid?.08:.2):.03);x=fit(x,lo,hi);
-      if(i?x+W>p[0]-26:x<p[0]+26){x=fit(p[0]-W/2,lo,hi);y=p[1]+Math.max(46,h*.07);X=fit(p[0],x+8,x+W-8);Y=y-5}else{X=i?x+W+8:x-8;Y=y+17}y=Math.min(y,h-H-(mid?150:120))}
-    t.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;t.style.textAlign=i&&!small||!i&&small?'right':'left';out+=`<line x1="${p[0]}" y1="${p[1]}" x2="${X}" y2="${Math.min(Y,y+17)}"/><circle cx="${p[0]}" cy="${p[1]}" r="4"/>`});
-  g.setAttribute('viewBox',`0 0 ${w} ${h}`);g.innerHTML=out}
-let ready=false,q=1,slow=0,last=0,pt0=-1e9,lineT=-1e9,hush=0,due=false;
+function view(ms){const s=above*above*(3-2*above);AZ=(drag+(FIX?.06:Math.sin((ms-clock0)/9000)*.12*(1-s)))*(1-s);$('hero').classList.toggle('up',above>.5);return SEAT.aim($('stage').clientWidth,$('stage').clientHeight,AZ,s)}
+// four callouts around the court. The words stand still while the court sways; only the thin lines follow the floor
+const NAMES=['at the rim','mid-range','long twos','threes'],NS='http://www.w3.org/2000/svg',wires=NAMES.map(()=>{const g=document.createElementNS(NS,'g');g.append(document.createElementNS(NS,'line'),document.createElementNS(NS,'circle'));g.lastChild.setAttribute('r',4);g.style.opacity=0;$('lab').append(g);return g});let boxes=null,places='',tight=null;
+function label(v,al){const w=$('stage').clientWidth,h=$('stage').clientHeight,up=above>.5,px=(v,x,y,z=0)=>{const q=v.put(x,y,z);return[q[0]*w,q[1]*h]},fit=(x,a,b)=>Math.max(a,Math.min(b,x)),tags=[...$('tags').children],ring=(r,a)=>[Math.sin(a)*r,Math.cos(a)*r];
+  const small=w<($('hero').classList.contains('mid')?900:1180)||h<660||up&&w<1700;if(small!==tight)boxes=null;
+  if(!boxes){$('tags').classList.toggle('tight',tight=small);boxes=tags.map(t=>[t.offsetWidth,t.offsetHeight])}
+  // where the words go is worked out from the court without its sway
+  const key=[w,h,sel,drag.toFixed(2),above.toFixed(3),boxes[0][0]].join();if(key!==places){places=key;const s=above*above*(3-2*above),c=SEAT.aim(w,h,FIX?.06:drag*(1-s),s),mid=$('hero').classList.contains('mid'),hoop=px(c,0,0,10),ft=px(c,-1,0,10)[0]-hoop[0],lo=16,hi=w-76,se=$('stage').getBoundingClientRect(),R=e=>{const q=e.getBoundingClientRect();return!q.height?[1e4,1e4,1e4,1e4]:[q.left-se.left,q.top-se.top,q.right-se.left,q.bottom-se.top]},T=R($('top').firstChild),B=R($('box')),K=R($('foot').querySelector('.key')),G=R($('foot').querySelector('.ctl')),top=mid?B[3]+12:h*.12;
+    // [spot on the floor, corner of the words, words to the left of that corner]
+    const P=up?[[[-3.4,2],[-27.5,-1],0],[[-11,7.5],[-27.5,8.5],0],[ring(20.6,-.72),[-27.5,18],0],[ring(26,.72),[27.5,26],1]]:[[[-3.2,1.5],0,0],[[11.5,7],0,1],[ring(20.6,-.62),ring(mid?31:32,-.72),0],[ring(26,.66),ring(mid?31:32,.72),1]];
+    boxes.forEach((b,i)=>{const [a,f,left]=P[i];let [x,y]=f?px(c,...f):[hoop[0]+(left?-1:1)*ft*(mid?6.5:6.6),hoop[1]-ft*1.5];if(left)x-=b[0];x=fit(x,lo,hi-b[0]);
+      // clear of the headline, the box score, the legend and the buttons
+      const hit=(q,m)=>x<q[2]+m&&x+b[0]>q[0]-m&&y<q[3]+m&&y+b[1]>q[1]-m,floor=()=>Math.min(h-b[1]-12,(x<K[2]+20||mid?K[1]:h)-b[1]-14,(x+b[0]>G[0]-20||mid?G[1]:h)-b[1]-14);if(!mid&&hit(T,8))y=T[3]+12;y=fit(y,top,floor());
+      if(!mid&&hit(B,14)){if(up)y=B[3]+18;else x=i===1?Math.min(B[2]+16,hoop[0]-ft*3.6-b[0]):B[2]+16;y=fit(y,top,floor())}
+      if(up&&i&&i<3)y=Math.max(y,boxes[i-1][3]+boxes[i-1][1]+10);
+      b[2]=x;b[3]=y;b[4]=a;b[5]=left;tags[i].style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;tags[i].style.textAlign=left?'right':'left'})}
+  boxes.forEach((b,i)=>{const [x1,y1]=px(v,...b[4]),[l,c]=wires[i].children,[W,H,X,Y]=b,over=x1>X-30&&x1<X+W+30&&(y1<Y-8||y1>Y+H+8),x=over?fit(x1,X+10,X+W-10):b[5]?X+W+8:X-8,y=!over?Y+17:y1<Y?Y-5:Y+H+4;tags[i].style.opacity=al[i];wires[i].style.opacity=x1>X-6&&x1<X+W+6&&y1>Y-4&&y1<Y+H+4?0:al[i];l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x1);c.setAttribute('cy',y1)});
+  $('lab').setAttribute('viewBox',`0 0 ${w} ${h}`)}
+// a row of the box score lights its region: point at it, or tap it
+let act=-1,pin=-1,rw=[0,0,0,0],gr=[0,0,0,0],lit=-2;const trs=[...document.querySelectorAll('#box tr')];
+trs.slice(1).forEach((t,i)=>{const b=t.querySelector('button'),set=(k)=>{pin=k;if(CAL)one()};t.onpointerenter=e=>{if(e.pointerType==='mouse')set(i)};t.onpointerleave=e=>{if(e.pointerType==='mouse')set(-1)};t.onclick=()=>{if(!matchMedia('(hover:hover)').matches)set(pin===i?-1:i)};b.onfocus=()=>{if(b.matches(':focus-visible'))set(i)};b.onblur=()=>set(-1)});
+let ready=false,q=1,slow=0,last=0,pt0=-1e9,lineT=-1e9,due=false,fresh=false,dk=-1,fk=-1,nk=-1,airT=0;
 // the lines are on the floor from the first moment; the button takes them away and brings them back
 const lines=ms=>{const e=KIT.ease((ms-lineT)/600);return/bare/.test(hash)&&!due?0:FIX?(due===2?0:1):due===2?1-e:e};
-// after the last shot the long-two zone lights up from corner to corner, then a dashed line stays to mark it
-function zone(ms){if(FIX)return[1,0,.8];const t=(ms-pt0)/1000,E=KIT.ease;if(!shown||t<0){hush=0;return[0,0,0]}hush=E(t/.8)*(1-E((t-5)/1.3));return[E((t-.5)/2.2),hush,1-.2*E((t-5)/1.3)]}
+// after the last shot the regions light up one after another, from the hoop out, and the long twos last
+const TOUR=[[0,0],[1,2.4],[3,4.8],[2,7.2]],END=10.8;
+function regions(ms,dt){const t=(ms-pt0)/1000,E=KIT.ease,al=[0,0,0,0];let dl=0;act=pin;
+  if(FIX)al.fill(1),dl=.8;else if(shown&&t>=0){for(const [k,s] of TOUR){al[k]=E((t-s-.35)/.6);if(pin<0&&t>=s&&t<END)act=k}dl=E((t-7.4)/1.8)*.8}
+  for(let j=0;j<4;j++){if(j===act&&rw[j]<.02)gr[j]=CAL?1:0;if(j===act)gr[j]=Math.min(1,gr[j]+dt/1.3);rw[j]=CAL?+(j===act):rw[j]+((j===act)-rw[j])*(1-Math.exp(-dt*7));if(rw[j]<.001)rw[j]=0}
+  if(lit!==act){lit=act;$('box').classList.toggle('dim',act>=0);trs.forEach((r,i)=>r.classList.toggle('lit',i-1===act&&act>=0))}
+  return{al,dl,rg:FIX?[1,1,1,1]:gr.map(E)}}
 function frame(ms){
   // the season waits while nobody is looking
   if(last&&ms-last>400&&!FIX){t0+=Math.max(0,ms-16-Math.max(last,t0));if(pt0>0)pt0+=Math.max(0,ms-16-Math.max(last,pt0))}
-  const st=$('stage'),w=st.clientWidth,h=st.clientHeight,dp=Math.min(2,devicePixelRatio||1,FIX?2:Math.sqrt(3e6/(w*h)))*q;C.size(w*dp,h*dp);
+  if(fresh){fresh=false;t0=ms}const dt=Math.min(.1,Math.max(0,(ms-last)/1000));
+  const st=$('stage'),w=st.clientWidth,h=st.clientHeight,d0=Math.min(2,devicePixelRatio||1,FIX?2:Math.sqrt(3e6/(w*h))),dp=d0*q;C.size(w*d0,h*d0,q);
   const u=Math.min(1,(ms-t0)/dur),[up,per]=pace(u),k=u>=1?L:Math.min(L,Math.floor(up)),e=k/L,now=FIX?10:(ms-clock0)/1000;
   const was=cur;if(k>cur){cur=k;C.upto(k)}count(cur,ms);
-  // shots in the air: every one of them while they come slowly, then a sample of the real ones, in order, then at random
-  const rate=(sel<0?360:290)*(1-hush)*(w<700?.6:1);if(ms-lastFire>400)lastFire=ms-30;let f=(ms-lastFire)/1000*rate+carry;lastFire=ms;carry=f%1;f|=0;const one=Math.max(0,1-Math.log(Math.max(2,per)/2)/3);if(u<1)f=Math.min(k-was,Math.max(1,f));const all=u<1&&f===k-was;
-  if(!FIX)for(let j=0;j<f;j++){const r=all?was+j:u<1?was+Math.random()*(k-was)|0:Math.random()*L|0,i=list?list[Math.min(L-1,r)]:Math.min(N-1,r);if(Y[i]<42)C.fire(X[i],Y[i],M[i],all?now:now-Math.random()*.03,u<1?one:0)}
+  // shots in the air: every one of them while they come slowly, then a sample of the real ones. After the last shot nothing is thrown
+  if(!FIX&&u<1){const rate=(sel<0?360:290)*(w<700?.6:1);if(ms-lastFire>400)lastFire=ms-30;let f=(ms-lastFire)/1000*rate+carry;lastFire=ms;carry=f%1;f=Math.min(k-was,Math.max(1,f|0));const one=Math.max(0,1-Math.log(Math.max(2,per)/2)/3),all=f===k-was;
+    for(let j=0;j<f;j++){const r=all?was+j:was+Math.random()*(k-was)|0,i=list?list[Math.min(L-1,r)]:Math.min(N-1,r);if(Y[i]<42)C.fire(X[i],Y[i],M[i],all?now:now-Math.random()*.03,one)}airT=ms}
+  const aloft=FIX||ms-airT<5000,wind=FIX?1:1-KIT.ease((ms-airT-2200)/1600);
   const i=list?list[Math.max(0,cur-1)]:Math.max(0,cur-1),day=DAY[Math.min(N-1,i)],full=sel<0?SUM[u>=1?199:day]/1e4:FANS.home[sel][0]/10;seat=seat>full+9||FIX?full+4:seat+(full*(sel<0?1:e)+4-seat)*.08;
-  for(let j=0;j<3;j++)tint[j]+=(goal[j]-tint[j])*(FIX?1:.05);C.clock(FIX?0:Math.ceil(30*(1-u)));const red=FIX?.42:u<1?0:Math.exp(-Math.max(0,ms-t0-dur-900)/900)*(1-hush*.5);
+  for(let j=0;j<3;j++)tint[j]+=(goal[j]-tint[j])*(FIX?1:.05);C.clock(FIX?0:Math.ceil(30*(1-u)));const red=FIX?.42:u<1?0:Math.exp(-Math.max(0,ms-t0-dur-900)/900),over=ms-t0-dur,cheer=FIX||u<1?0:KIT.ease((over-150)/450)*(1-KIT.ease((over-4200)/1600));
   above+=(want-above)*(FIX?1:.07);if(Math.abs(want-above)<.001)above=want;if(!dragging)drag+=dragV,dragV*=.92;drag=Math.max(-.85,Math.min(.85,drag));
-  const lv=lines(ms),ln=[1,lv,1,lv],zn=zone(ms),zm=h*dp/2/Math.tan(.25);zn[2]*=lv;V0=view(ms);C.draw(V0.m,{now,hot,ln,zn,zm,aw:Math.max(1.1,w*dp/1100),ag:(1-above*.86)*(sel<0?.40:.44)*(1-hush*.9),bl:1,cnt:seat,az:AZ,vis:1-above,tint,red,prog:FIX?1:e,E:V0.e});
-$('n').textContent=fmt(cur)+(cur===1?' shot':' shots');$('fn').textContent=sel<0?(SUM[u>=1?199:day]/1e6).toFixed(1)+' million fans':fmt(FANS.home[sel][0])+' fans at a home game';$('d').textContent=FIX&&!at&&sel<0?'November 3, 2025 to April 5, 2026':date(day);
-  if(u>=1&&!shown){shown=1;if(!FIX)pt0=ms+500}if(shown){$('lab').style.opacity=$('tags').style.opacity=FIX?1:KIT.ease((ms-pt0-1700)/900);label(V0)}
+  const lv=lines(ms),ln=[1,lv,1,lv],Q=regions(ms,dt),zm=h*dp/2/Math.tan(.25);V0=view(ms);C.draw(V0.m,{now,hot,ln,rw,rg:Q.rg,dl:Q.dl*lv,cheer,wind,fly:aloft,zm,aw:Math.max(1.1,w*dp/1100),ag:(1-above*.86)*(sel<0?.40:.44),bl:1,cnt:seat,az:AZ,vis:1-above,tint,red,prog:FIX?1:e,E:V0.e});
+  // words are written only when they change
+  if(nk!==cur){nk=cur;$('n').textContent=fmt(cur)+(cur===1?' shot':' shots')}const dd=u>=1?-2:day;if(dk!==dd){dk=dd;$('fn').textContent=sel<0?(SUM[u>=1?199:day]/1e6).toFixed(1)+' million fans':fmt(FANS.home[sel][0])+' fans at a home game';$('d').textContent=FIX&&!at&&sel<0?'November 3, 2025 to April 5, 2026':date(day)}
+  if(u>=1&&!shown){shown=1;if(!FIX)pt0=ms+500}if(w>700&&(shown||Q.al.some(a=>a>0)))label(V0,Q.al);else if(boxes?.[0][2]!==undefined&&!shown)label(V0,Q.al);
   if(!ready){ready=true;if(FIX)$('c').style.transition=$('count').style.transition='none';SEAT.stop();requestAnimationFrame(()=>$('hero').classList.add('on'));}
-  const g=ms-last;last=ms;if(g<400&&g>24)slow++;else if(slow>0)slow-=.5;if(slow>40&&q>.55){q*=.82;slow=0}
+  const g=ms-last;last=ms;if(g<400&&g>24)slow++;else if(slow>0)slow-=.5;if(slow>40&&q>.55){q*=.88;slow=0}
 }
 let dragging=false,px=0,moved=0;
 const spot=ev=>{const r=$('c').getBoundingClientRect(),p=V0.ray((ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height),t=$('tip');if(!p||Math.abs(p[0])>25.5||p[1]<-5||p[1]>32){hot[2]=0;t.style.opacity=0;return}
@@ -814,7 +871,7 @@ const spot=ev=>{const r=$('c').getBoundingClientRect(),p=V0.ray((ev.clientX-r.le
 $('c').onpointerdown=e=>{dragging=true;px=e.clientX;moved=0;if(e.pointerType!=='touch')$('c').setPointerCapture(e.pointerId)};
 $('c').onpointermove=e=>{if(dragging){const d=e.clientX-px;px=e.clientX;moved+=Math.abs(d);dragV=d*.004;drag+=dragV;if(moved>4){hot[2]=0;$('tip').style.opacity=0;return}}if(e.pointerType!=='touch')spot(e);if(CAL)one()};
 $('c').onpointerup=e=>{dragging=false;if(moved<6)spot(e);if(CAL)one()};$('c').onpointercancel=()=>dragging=false;$('c').onpointerleave=()=>{hot[2]=0;$('tip').style.opacity=0;if(CAL)one()};
-const by=D.t.map((t,i)=>[t[0],i]).sort((a,b)=>a[0].localeCompare(b[0]));$('team').replaceChildren(new Option('Other teams',-1),...by.map(([a,i])=>new Option(a,i)));document.fonts?.load('900 100px "Big Shoulders Display"').then(()=>{letter();if(CAL)one()});
+const by=D.t.map((t,i)=>[t[0],i]).sort((a,b)=>a[0].localeCompare(b[0]));$('team').replaceChildren(new Option('Other teams',-1),...by.map(([a,i])=>new Option(a,i)));document.fonts?.load('900 100px "Big Shoulders Display"').then(()=>{letter();boxes=null;places='';if(CAL)one()});
 const go=k=>{choose(k,CAL?-1e6:performance.now());try{history.replaceState(null,'',k<0?location.pathname+location.search:'#'+slug(D.t[k][0]))}catch(e){}if(CAL)one()};$('team').onchange=e=>go(+e.target.value);$('all').onclick=()=>go(-1);$('nw').onclick=()=>go(NU);
 for(const b of document.querySelectorAll('[data-team]')){b.hidden=false;b.onclick=()=>{go(D.t.findIndex(t=>t[0]===b.dataset.team));scrollTo({top:0,behavior:CAL?'auto':'smooth'})}}$('again').onclick=()=>go(sel);
 $('above').onclick=()=>{want=want?0:1;$('above').textContent=want?'From the stands':'From above';if(CAL)one()};
@@ -823,12 +880,17 @@ $('paint').onclick=()=>{due=due===2?1:2;$('paint').textContent=due===2?'Show lin
 let on=true;new IntersectionObserver(e=>on=e[0].isIntersecting).observe($('stage'));
 // ---- start; #still, #above and #at=0.5 make fixed pictures ---------------------
 const at=hash.match(/at=([\d.]+)/),pick=hash.match(/team=([^&]+)/);let k0=-1;if(pick)k0=D.t.findIndex(t=>t[0]===decodeURIComponent(pick[1]));else if(/^#[a-z-]+$/.test(hash))k0=D.t.findIndex(t=>slug(t[0])===hash.slice(1));const own=k0>=0&&!pick||/^#[a-z]+$/.test(hash)&&!!document.querySelector('section'+hash);
+// the graphics card gets everything once before the show, behind the drawn court, and that also tells how sharp the picture can be
+if(!FIX&&!at){const st=$('stage'),w=st.clientWidth,h=st.clientHeight,d0=Math.min(2,devicePixelRatio||1,Math.sqrt(3e6/(w*h))),gl=C.gl,done=()=>new Promise(r=>{const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const f=()=>{if(gl.clientWaitSync(s,0,0)===gl.TIMEOUT_EXPIRED)setTimeout(f,1);else{gl.deleteSync(s);r()}};f()});
+  C.size(w*d0,h*d0,1);C.words('A','A');C.load(new Float32Array(3000).map((_,i)=>i%3?i%7:i%11),k0>=0);C.upto(1000);for(let i=0;i<900;i++)C.fire(i%40-20,i%23,i&1,1-Math.random()*2,i&2?1:0);
+  const shot=z=>C.draw(SEAT.aim(w,h,z,above).m,{now:1,zm:h*d0/2/Math.tan(.25),ln:[1,1,1,1],ag:.4,cnt:1100,az:z,vis:1-above,tint,rw:[.2,.2,.2,.2],rg:[1,1,1,1],dl:1,cheer:.5,E:SEAT.aim(w,h,z,above).e});
+  shot(0);await done();shot(.01);await done();const a=performance.now();for(let i=0;i<4;i++)shot(i*.02);await done();const cost=(performance.now()-a)/4;if(cost>50)q=Math.max(.6,Math.sqrt(35/cost));C.calm()}
 choose(k0,CAL||(hash&&!at&&!own)?-1e6:performance.now());if(/still/.test(hash))document.body.classList.add('shot');
 if(CAL){one();$('again').style.display='none'}
 const loop=ms=>{requestAnimationFrame(loop);if(at)t0=ms-dur*+at[1];if(on&&(!CAL||hash))frame(ms)};if(!CAL||hash)requestAnimationFrame(loop);
-addEventListener('resize',()=>{if(CAL)one()});
+addEventListener('resize',()=>{boxes=null;places='';if(CAL)one()});
 // the parts further down are prepared once the court has had its show, or at the first sign of scrolling
-let told=0;const tell=()=>{if(told++)return;KIT.ahead()};for(const e of['wheel','touchmove','keydown'])addEventListener(e,tell,{passive:true,once:true});const watch=setInterval(()=>{if(told)return clearInterval(watch);if(shown&&performance.now()-pt0>6600)tell()},500);document.addEventListener('visibilitychange',()=>{q=1;slow=0});
+let told=0;const tell=()=>{if(told++)return;KIT.ahead()};for(const e of['wheel','touchmove','keydown','pointerdown'])addEventListener(e,tell,{passive:true,once:true});const watch=setInterval(()=>{if(told)return clearInterval(watch);if(shown&&performance.now()-pt0>END*1000+300)tell()},500);document.addEventListener('visibilitychange',()=>{q=1;slow=0});
 })();
 
 // ---- from section to section: dots and an arrow on wide screens, a "next" link on phones
