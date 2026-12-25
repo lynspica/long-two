@@ -313,11 +313,23 @@ const A=D.p.map(([a,p,b,q],i)=>({a,b,l:p/a,r:q/b,g:q/b-p/a,s:(i*.61803)%1,up:0})
 let r,step,xl,yf,nar,base,balls,X,W,H,dpr;
 // which column a player stands in: 0 is the line itself, for the one player with no difference
 const col=(g,b)=>g?Math.sign(g)*Math.ceil(Math.abs(g)/b-1e-9):0;
+// the drop, worked out once per size: gravity to the scale of a 9.4-inch ball, and every ball lands on the one below it.
+// A bounce keeps 60% of the speed off the floor and 35% off another ball
+const HZ=120;
+function fall(){const g=41.1*2*r,v0=2*r/.085,dt=1/240,cols={};for(const q of A)(cols[q.c]??=[]).push(q);
+  for(const n in cols){const c=cols[n].sort((a,b)=>a.k-b.k),last=c[c.length-1].t+9;for(const q of c){q.Y=[];q.v=v0;q.py=-2*r;q.f=0}
+    for(let i=0,still=0;i*dt<last&&still<40;i++){const t=i*dt;let mv=false;
+      for(let j=0;j<c.length;j++){const q=c[j];if(t<q.t){mv=true;break}q.v+=g*dt;q.py+=q.v*dt;const b=c[j-1],lim=b?b.py-2*r:yf-r;
+        if(q.py>=lim){q.py=lim;const hit=q.v-(b?b.v:0);if(hit>0){if(!q.f&&hit>60)q.f=t-q.t;const e=hit<g*dt*9?0:b?.35:.6;if(b){const u=(q.v+b.v)/2,d=hit*e/2;q.v=u-d;b.v=u+d}else q.v=-hit*e}}
+        if(Math.abs(q.py-q.y)>.2)mv=true;if(i%2===0)q.Y.push(q.py)}
+      still=mv?0:still+1}
+    for(const q of c)q.f=q.f||.8}}
 function* make(w,h,dp){W=w;H=h;dpr=dp;nar=w<620;yf=h-(nar?74:104);const room=yf-(nar?96:18),pad=nar?2:20;r=0;
   // the column width that gives the largest balls that still fit
   for(let b=.03;b<.14;b+=.0005){const n={};for(const q of A){const c=col(q.g,b);n[c]=(n[c]||0)+1}const nl=Math.ceil(lo/b),nr=Math.ceil(hi/b),z=Math.min((w-2*pad)/(nl+nr+1.6),room/Math.max(...Object.values(n)))/2;if(z>r){r=z;step=b}}
   const nl=Math.ceil(lo/step),nr=Math.ceil(hi/step),wide=(nl+nr+1.6)*2*r;xl=(w-wide)/2+(nl+.8)*2*r;X=g=>xl+Math.sign(g)*(1.3*r+Math.abs(g)/step*2*r)*(g?1:0);
-  const n={};for(const q of [...A].sort((x,y)=>x.s-y.s)){const c=q.c=col(q.g,step);q.k=n[c]=(n[c]??-1)+1;q.x=xl+(c?Math.sign(c)*(1.3*r+(Math.abs(c)-.5)*2*r):0);q.y=yf-r-q.k*2*r;q.t=.15+q.k*.1+q.s*.35+Math.abs(c)*.012;q.o=Math.floor(q.s*12)}
+  const n={};for(const q of [...A].sort((x,y)=>x.s-y.s)){const c=q.c=col(q.g,step);q.k=n[c]=(n[c]??-1)+1;q.x=xl+(c?Math.sign(c)*(1.3*r+(Math.abs(c)-.5)*2*r):0);q.y=yf-r-q.k*2*r;q.t=.1+q.k*.09+q.s*.3+Math.abs(c)*.012;q.o=Math.floor(q.s*12)}
+  fall();yield;
   // twelve turns of the ball, painted once
   const z=Math.ceil(r*2*dp)+4;balls=[];for(const dark of[0,.34])for(let i=0;i<12;i++){const c=K.sheet(z,z),g=c.getContext('2d');K.ball(g,z/2,z/2,r*dp*.985,i*.5236+.2,dark);balls.push(c);if(i%4==3)yield}
   const fans=yield* K.crowd(w,yf,nar?26:50);yield;
@@ -330,14 +342,14 @@ function draw(g,w,h,t,dt){g.drawImage(base,0,0,w,h);dim=K.near(dim,hot?1:0,dt);c
   // the line: painted on the floor, then up the wall as a thin edge of light
   g.fillStyle='#f6efe2';g.beginPath();g.moveTo(xl-r*.8,yf);g.lineTo(xl+r*.8,yf);g.lineTo(xl+r*1.35,h);g.lineTo(xl-r*1.35,h);g.fill();
   // fall, touch, settle
-  const drop=nar?1500:2600,put=q=>{const s=t-q.t,d=q.y+2*r,f=Math.sqrt(2*d/drop);if(s<0)return null;if(s<f)return[-2*r+.5*drop*s*s,s*3];const b=s-f,A=nar?7:15,B=.26;if(b<B)return[q.y-4*A*(b/B)*(1-b/B),f*3];return[q.y,f*3]};
+  const put=q=>{const s=t-q.t;if(s<0)return null;const n=s*HZ,i=n|0,Y=q.Y;return[i+1<Y.length?Y[i]+(Y[i+1]-Y[i])*(n-i):q.y,s<q.f?s*3:q.f*3+.7*(1-Math.exp(-4*(s-q.f)))]};
   const z=balls[0].width/dpr,spin=(q,a)=>(q.o+Math.round((t<900?a:0)*1.9))%12;
   // reflections first, only the lowest rows
   g.save();g.beginPath();g.rect(0,yf,w,h-yf);g.clip();for(const q of A){if(q.k>1)continue;const p=put(q);if(!p)continue;const y=2*yf-p[0];if(y-r>h)continue;g.globalAlpha=.2*(q.k?.45:1)*(q.c<0?.6:1);g.drawImage(balls[spin(q,p[1])],q.x-z/2,y-z/2,z,z)}g.restore();
   for(const q of A){if(q.k)continue;const p=put(q);if(!p)continue;g.fillStyle='rgba(8,3,1,.5)';g.beginPath();g.ellipse(q.x,yf+1,r*.95*K.clamp(1-(q.y-p[0])/200),Math.max(1.5,r*.16),0,0,7);g.fill()}
   for(const q of A){const p=put(q);if(!p)continue;q.up=K.near(q.up,hot===q?1:0,dt,14);g.globalAlpha=1-.55*dim*(1-q.up);g.drawImage(balls[spin(q,p[1])+(q.c<0?12:0)],q.x-z/2,p[0]-z/2,z,z)}g.globalAlpha=1;
   if(hot){g.strokeStyle='#fbf6ee';g.lineWidth=nar?2:3;g.beginPath();g.arc(hot.x,hot.y,r+1,0,7);g.stroke()}
-  const f=K.ease((t-1.8)/.8);g.globalAlpha=f;const p=nar?2:20,c=nar?15:19;/* the score counts the balls that have landed */const lh=nar?42:82,up=v=>String(t>900?A.filter(q=>q.c*v>0).length:A.filter(q=>q.c*v>0&&t-q.t>Math.sqrt(2*(q.y+2*r)/drop)).length);g.globalAlpha=K.ease(t/.5);{const a=up(-1),b=up(1),W=n=>n.length*.74*lh-.2*lh;K.led(g,a,p+W(a)/2+2,nar?4:8,lh);K.led(g,b,w-p-W(b)/2-2,nar?4:8,lh)}T('Long twos',p,lh+(nar?26:40),c+(nar?0:2),700,'left');T('Threes',w-p,lh+(nar?26:40),c+(nar?0:2),700,'right');g.globalAlpha=f;
+  const f=K.ease((t-1.8)/.8);g.globalAlpha=f;const p=nar?2:20,c=nar?15:19;/* the score counts the balls that have landed */const lh=nar?42:82,up=v=>String(t>900?A.filter(q=>q.c*v>0).length:A.filter(q=>q.c*v>0&&t-q.t>q.f).length);g.globalAlpha=K.ease(t/.5);{const a=up(-1),b=up(1),W=n=>n.length*.74*lh-.2*lh;K.led(g,a,p+W(a)/2+2,nar?4:8,lh);K.led(g,b,w-p-W(b)/2-2,nar?4:8,lh)}T('Long twos',p,lh+(nar?26:40),c+(nar?0:2),700,'left');T('Threes',w-p,lh+(nar?26:40),c+(nar?0:2),700,'right');g.globalAlpha=f;
   // scale on the floor
   const ty=yf+(nar?32:44);for(const [v,a] of [[-.5,'+0.5'],[.5,'+0.5'],[1,'+1']]){g.fillStyle='rgba(251,246,238,.75)';g.fillRect(X(v)-1,yf+(nar?8:12),2,nar?8:12);T(a,X(v),ty+(nar?3:4),nar?14:17,600)}
   T('Extra points per shot',xl+(nar?r*1.6+8:r*1.4+16),h-(nar?14:20),nar?14:16,500,'left','#e4d9ca');T('Even',xl-(nar?r*1.6+8:r*1.4+14),h-(nar?14:20),nar?14:16,600,'right');
@@ -533,7 +545,7 @@ document.getElementById('surep').innerHTML='<style>#sure .leg{margin:10px 0 0}.s
   <p>Data: the NCAA women’s basketball files supplied for the 2027 championship (SportsDataverse, from ESPN). All 707,416 field goal attempts from 6,011 games, November 3, 2025 to April 5, 2026. No free throws.</p>
   <p>A long two here is a shot from the last three feet inside the three-point line: 12,983 of them, 34.1% made, 0.68 points per shot. “A step behind the arc” is the first three feet outside the line: 149,536 threes, 31.4% made, 0.94 points per shot. Players chose these shots, and the data doesn’t say where the defender was, so it can’t prove that stepping back would help any one player.</p>
   <p>The court has four regions. At the rim is within four feet of the hoop. Mid-range is every other two up to the long-two ring. Then come the long twos and the threes. Together they are all 707,416 shots. In the data, 607 shots marked as twos sit on or behind the three-point line, and they count as mid-range.</p>
-  <p>Shot spots are recorded to the nearest foot. Each dot is moved at random by up to a foot so they don’t stack, and both ends of the floor are drawn at one hoop. Brightness is not even: the area around the hoop has about 60 times as many shots per square foot as the long-two ring. Color comes from the shots nearby. The balls and trails are real shots from their real spots, but their height and speed are drawn. When the shots come fast you see a sample of them, and when the season ends the balls stop. So are the reflections on the floor.</p>
+  <p>Shot spots are recorded to the nearest foot. Each dot is moved at random by up to a foot so they don’t stack, and both ends of the floor are drawn at one hoop. Brightness is not even: the area around the hoop has about 60 times as many shots per square foot as the long-two ring. Color comes from the shots nearby. The balls and trails are real shots from their real spots, and each make or miss is real. The data has no flight paths, so the arcs, rim hits and bounces are worked out from gravity. When the shots come fast you see a sample of them, and when the season ends the balls stop. So are the reflections on the floor.</p>
   <p>Stands: the announced crowds add up to 10,482,632 people at 5,750 games (the other 261 games list none). Someone who went to two games counts twice. One fan in the stands is 10,000 people, and the seats fill up as the season goes on. When you pick a team, one fan is 10 people at its average home game. Where the fans sit and what they wear is drawn, and so are the basket, the floor paint and the lights. The shot clock and the strip of light around the floor show how much of the season has been played. The fans behind the smaller figures are only there for the mood.</p>
   <p>Boards: each one covers one foot, counted from the three-point line. Point at a board to see its number of shots and the 95% range. The dotted steps show the same threes counted as two points.</p>
   <p>Players: the chart shows the 281 with ten or more long twos and ten or more threes from a step behind the arc. 207 scored more per shot on the threes, 73 on the long twos, and one was even. Ten is few, so one ball alone says little. The balls are stacked in even steps, so a ball can sit a little off its exact value. Teams: all 363 with at least 600 shots, in order of how many of their shots are threes. Last second: every shot with 0 or 1 second on the quarter clock, next to a random 9,161 of the 626,590 taken with more than a minute left. For each long two there were 11 threes from a step behind the arc with time left, and 7 in the last second. Overtime is left out. Of the 360 heaves from 35 feet and beyond, the source marks 65 as makes. That rate doesn’t drop from 28 to 60 feet, so many missed heaves were probably never written down. Don’t read it as a real shooting percentage. The half-court shot by Wisconsin is also in the <a href="https://uwbadgers.com/news/2026/3/1/womens-basketball-badgers-drop-regular-season-finale-to-no-9-iowa" style="color:inherit">team’s own game report</a>. Eight of the 18,322 spots are beside the far hoop, most likely entered at the wrong end, so they get a dot but no line.</p>
@@ -635,9 +647,9 @@ const GV=`#version 300 es
 uniform mat4 P;out vec2 f;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);f=vec2(mix(-36.,36.,q.x),mix(-15.,60.,q.y));gl_Position=P*vec4(f,0,1);}`;
 // backboard, rim and net: straight pieces with a real width in feet
 const HV=`#version 300 es
-layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform mat4 P;uniform vec2 res;uniform vec3 eye;uniform vec4 lit;uniform float now,zm,prog,wind;out vec4 k;out vec4 ed;
-vec3 sw(vec3 p){float d=max(0.,10.-p.z)*(c.w>0.&&c.w<1.5?1.:0.);p.xy*=1.+.16*wind*d*sin(now*9.+p.z*5.);return p;}
-void main(){vec4 A=P*vec4(sw(a.xyz),1),B=P*vec4(sw(b.xyz),1);vec2 d=(B.xy/B.w-A.xy/A.w)*res;float ln=length(d)*.5;d=ln>1e-4?normalize(d):vec2(1,0);vec4 C=(gl_VertexID&1)==0?A:B;float sd=float(gl_VertexID>>1)*2.-1.,w=a.w*zm/C.w*(b.w>1.5?abs(eye.y):1.),mn=1.3;float cv=min(1.,.35+w/mn);vec3 cc=c.w>2.5?c.rgb*lit.a:c.w>1.5?c.rgb*lit.rgb:c.w<0.?c.rgb*mix(.07,1.,smoothstep(-.012,.012,prog+c.w))*mix(.12,1.,smoothstep(.16,.42,length((C.xy/C.w-vec2(-.74,.30))*vec2(1.,1.3)))):c.rgb;k=b.w>.5?vec4(cc,b.w>2.5?1.:0.):vec4(cc*cv,.9*cv);
+layout(location=0) in vec4 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;uniform mat4 P;uniform vec2 res;uniform vec3 eye;uniform vec4 lit;uniform float now,zm,prog,wind,dr,side;out vec4 k;out vec4 ed;
+vec3 sw(vec3 p){if(c.w<=0.||c.w>=1.5)return p;float d=clamp((10.-p.z)/1.75,0.,1.),n=.15,q=(p.z-10.+min(dr/n,1.4)*1.75)/.45,s=max(0.,dr-n),k=exp(-5.*s)*sin(15.*s);p.xy*=(1.+.10*wind*d*sin(now*9.+p.z*5.))*(1.+.3*smoothstep(-.02,.03,dr)*(1.-smoothstep(n,n+.08,dr))*exp(-q*q))*(1.+.22*d*k);p.z+=d*d*.6*k;return p;}
+void main(){if(side*dot(a.xy+b.xy,eye.xy)<0.){gl_Position=vec4(2,2,2,1);k=ed=vec4(0);return;}vec4 A=P*vec4(sw(a.xyz),1),B=P*vec4(sw(b.xyz),1);vec2 d=(B.xy/B.w-A.xy/A.w)*res;float ln=length(d)*.5;d=ln>1e-4?normalize(d):vec2(1,0);vec4 C=(gl_VertexID&1)==0?A:B;float sd=float(gl_VertexID>>1)*2.-1.,w=a.w*zm/C.w*(b.w>1.5?abs(eye.y):1.),mn=1.3;float cv=min(1.,.35+w/mn);vec3 cc=c.w>2.5?c.rgb*lit.a:c.w>1.5?c.rgb*lit.rgb:c.w<0.?c.rgb*mix(.07,1.,smoothstep(-.012,.012,prog+c.w))*mix(.12,1.,smoothstep(.16,.42,length((C.xy/C.w-vec2(-.74,.30))*vec2(1.,1.3)))):c.rgb;k=b.w>.5?vec4(cc,b.w>2.5?1.:0.):vec4(cc*cv,.9*cv);
  if(eye.z>.5){vec2 o=a.xy-vec2(clamp(a.x,-21.,21.),clamp(a.y,-1.,40.));k*=1.-smoothstep(.12,.5,dot(o/max(length(o),.01),eye.xy));}w=max(w,mn);float en=float(gl_VertexID&1)*2.-1.,cp=eye.z>.5?0.:b.w<.5?w*.5:0.,x=eye.z>.5?w*.14:cp+1.;ed=vec4(sd*(w*.5+1.),w*.5,en*(ln*.5+x),eye.z>.5?1e5:ln*.5+cp)*C.w;gl_Position=vec4(C.xy+(vec2(-d.y,d.x)*sd*(w+2.)+d*en*x*2.)/res*C.w,C.zw);}`;
 const HF=`#version 300 es
 precision highp float;in vec4 k;in vec4 ed;uniform float g;out vec4 o;void main(){vec4 e=ed*gl_FragCoord.w;float a=smoothstep(-.85,.85,e.y-abs(e.x))*smoothstep(-.85,.85,e.w-abs(e.z));float m=max(k.r,max(k.g,k.b));o=vec4(k.rgb*g*mix(a,a*a*a,smoothstep(.5,2.5,m)),k.a*a);}`;
@@ -683,23 +695,40 @@ void main(){float r=h.x;if(h.y<=0.){vec2 d=abs(q-vec2(0,-.95))-.42;float sf=clam
  if(fract(r*97.)>.988)f+=vec3(.55,.62,.70)*exp(-dot(q-vec2(.12,-.35),q-vec2(.12,-.35))*46.);
  o=vec4(f*g,a.a*smoothstep(0.,.3,g))*vis*h.y;}`;
 // a shot in the air: a short ribbon of light on its way to the hoop
+// how a ball moves: lifted from its spot, let go at 6.8 feet, then only gravity (32.2 feet per second squared).
+// A make goes down through the net, which slows it to half its speed on the way, and leaves toward the court. A miss hits the rim or the glass and comes off it. Then the floor: every bounce keeps 74% of the speed
+const PHY=`const float G=32.2,UP=.26,R=.4;float T1,T2;vec3 hit,off;
+float rd(float k){return fract(sin(dot(a.xy,vec2(12.9898,78.233))+k*37.719)*43758.5453);}
+vec2 turn(vec2 v,float t){float c=cos(t),s=sin(t);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
+float plan(){float r=length(a.xy);vec2 u=a.xy/max(r,.01);bool in_=a.z>0.,glass=!in_&&rd(1.)>.74&&a.y>5.&&abs(a.x)<a.y*1.6;float k=rd(2.),sg=k<.5?-1.:1.,j=rd(3.),t;bool back=k>.45&&k<.8;
+ if(in_)hit=vec3((vec2(k,j)-.5)*.3,10.);else if(glass)hit=vec3(sg*(1.35+.9*j),-.85,10.9+.9*rd(4.));
+ else{t=k<.45?(j-.5)*1.6:back?3.1416+(j-.5)*1.2:(j<.5?-1.:1.)*(1.4+.5*rd(4.));hit=vec3(turn(u,t)*.82,10.35);hit.y=max(hit.y,-.85);}
+ float top=max(11.9+.16*r,hit.z+1.);T1=sqrt(2.*(top-6.8)/G);T2=sqrt(2.*(top-hit.z)/G);vec2 vh=(hit.xy-a.xy)/(T1+T2);
+ if(in_){float e=(rd(4.)-.5)*2.7;off=vec3(vh*.08+vec2(sin(e),cos(e))*(1.2+2.2*rd(5.)),0.);}else if(glass)off=vec3(vh.x*.7+sg*1.2,abs(vh.y)*.55+1.5,-G*T2*.5);
+ else{vec2 o=back?turn(u,(rd(4.)-.5)):turn(u,t*1.15);if(o.y<.12)o.y=.12+.4*abs(o.y);off=vec3(normalize(o)*(3.+4.*rd(5.)+.10*r),back?8.5+4.*rd(6.):4.+6.*rd(6.));}
+ return UP+T1+T2;}
+vec3 air(float t){if(t<UP){float x=t/UP,y=x*x*(3.-2.*x);return vec3(a.xy,mix(R,6.8,y)+x*x*(x-1.)*UP*G*T1);}t-=UP;return vec3(mix(a.xy,hit.xy,t/(T1+T2)),6.8+G*T1*t-.5*G*t*t);}
+vec3 loose(float t){if(a.z>0.){float v=G*T2,n=1.75/(.75*v);if(t<n)return vec3(hit.xy*(1.-.7*t/n),10.-v*t+.25*v/n*t*t);t-=n;hit=vec3(hit.xy*.3,8.25);off.z=-.5*v;}
+ vec2 p=hit.xy,vh=off.xy;float vi=sqrt(off.z*off.z+2.*G*(hit.z-R)),f=(off.z+vi)/G;if(t<f)return vec3(p+vh*t,hit.z+off.z*t-.5*G*t*t);
+ for(int i=0;i<4;i++){t-=f;p+=vh*f;vi*=.74;vh*=.8;f=2.*vi/G;if(t<f)return vec3(p+vh*t,R+vi*t-.5*G*t*t);}return vec3(p+vh*f,R);}
+`;
 const AV=`#version 300 es
 layout(location=0) in vec4 a;uniform mat4 P;uniform vec2 res;uniform float now,w,len;out vec3 v;out float m;out float z;
 const float SEG=26.;
-vec3 at(float s){float r=length(a.xy),H=2.2+.36*r;if(a.z>0.)return vec3(a.xy*(1.-s),10.*s+4.*H*s*(1.-s));
- vec2 rim=a.xy/max(r,.01)*.8;float q=min(s/.86,1.),b=max(0.,(s-.86)/.14);return vec3(mix(a.xy,rim,q)+rim*b*2.2,10.*q+4.*H*q*(1.-q)+b*(3.4-4.6*b));}
-void main(){float mk=step(0.,a.z),t0=abs(a.z)-1.,r=length(a.xy),T=.9+.045*r,h=(now-t0)/T;float i=float(gl_VertexID>>1)/SEG,sd=float(gl_VertexID&1)*2.-1.;
- float e=h-(1.-i)*len;float s=clamp(e,0.,1.);vec4 A=P*vec4(at(s),1.),B=P*vec4(at(min(1.,s+.012)),1.),C=P*vec4(at(max(0.,s-.012)),1.);
+${PHY}void main(){float mk=step(0.,a.z),t0=abs(a.z)-1.,one=fract(a.w),T=plan(),h=(now-t0)/T;float i=float(gl_VertexID>>1)/SEG,sd=float(gl_VertexID&1)*2.-1.;
+ float e=h-(1.-i)*len;float s=clamp(e,0.,1.);vec4 A=P*vec4(air(s*T),1.),B=P*vec4(air(min(1.,s+.012)*T),1.),C=P*vec4(air(max(0.,s-.012)*T),1.);
  vec2 d=(B.xy/B.w-C.xy/C.w)*res;d=length(d)>1e-4?normalize(d):vec2(1,0);
- gl_Position=a.z==0.||h<0.||h>1.+len?vec4(2,2,2,1):vec4(A.xy+vec2(-d.y,d.x)*sd*w*(1.+.5*a.w)*(1.-.9*smoothstep(.90,1.,i))/res*A.w*2.,A.zw);v=vec3(sd,i,h);m=mk;z=(1.+1.5*a.w)*(.16+.84*smoothstep(.02,.55,s))*mix(1.,.3,smoothstep(.72,.98,s));}`;
+ gl_Position=a.z==0.||h<0.||h>1.+len?vec4(2,2,2,1):vec4(A.xy+vec2(-d.y,d.x)*sd*w*(1.+.5*one)*(1.-.9*smoothstep(.90,1.,i))/res*A.w*2.,A.zw);v=vec3(sd,i,h);m=mk;z=(1.+1.5*one)*(.16+.84*smoothstep(.05,.5,s))*mix(1.,.3,smoothstep(.74,.98,s));}`;
 const LV=`#version 300 es
-layout(location=0) in vec4 a;uniform mat4 P;uniform float now,zm,net;out float sp;flat out float id;
-vec3 at(float s){float r=length(a.xy),H=2.2+.36*r;if(a.z>0.)return vec3(a.xy*(1.-s),10.*s+4.*H*s*(1.-s));
- vec2 rim=a.xy/max(r,.01)*.8;float q=min(s/.86,1.),b=max(0.,(s-.86)/.14);return vec3(mix(a.xy,rim,q)+rim*b*2.2,10.*q+4.*H*q*(1.-q)+b*(3.4-4.6*b));}
-void main(){float t0=abs(a.z)-1.,r=length(a.xy),T=.9+.045*r,h=(now-t0)/T;bool one=a.w>.12;vec3 q=at(clamp(h,0.,1.));if(one&&h>1.){float d=(h-1.)*T;if(a.z>0.)q=vec3(0,0,10.-9.*d-16.*d*d);else{float b=1.+(h-1.)/.14;q=vec3(a.xy/max(r,.01)*.8*(1.+b*2.2),10.+b*(3.4-4.6*b));}}vec4 A=P*vec4(q,1.);bool off=h<.03||a.z==0.||(one?q.z<.4&&h>1.:h>1.04||r<12.||gl_VertexID%9!=0);gl_Position=off?vec4(2,2,2,1):A;float near=one||gl_VertexID%36==0?1.:1.-smoothstep(.76,.9,h);if(near<.05||(a.z>0.&&h>.94?1.:0.)!=net)gl_Position=vec4(2,2,2,1);gl_PointSize=max(3.,.40*zm*2./A.w)*near;sp=h*9.+r;id=float(gl_VertexID%5);}`;
+layout(location=0) in vec4 a;uniform mat4 P;uniform vec2 res;uniform float now,zm,net,shade;out float sp;out float al;out float sq;flat out float id;
+${PHY}void main(){gl_Position=vec4(2,2,2,1);gl_PointSize=1.;sp=al=0.;sq=1.;id=0.;float t=now-abs(a.z)+1.;if(a.z==0.||a.w<1.||t<0.)return;float T=plan(),l=t-T;if(l>2.1)return;
+ vec3 q=l<0.?air(t):loose(l);bool in_=a.z>0.&&l>-.1&&l<.6&&q.z>7.7;if(shade<.5&&(in_?1.:0.)!=net)return;
+ al=smoothstep(0.,.08,t)*(1.-smoothstep(1.5,2.1,l));id=floor(rd(7.)*5.);sp=-13.*min(t,T)+(rd(8.)*10.-3.)*max(l,0.);
+ if(shade>.5){al*=.62*pow(max(0.,1.-(q.z-R)/11.),1.6);float b=R*(1.+.05*q.z);vec4 A=P*vec4(q.xy,.02,1.),X=P*vec4(q.x+b,q.y,.02,1.),Y=P*vec4(q.x,q.y+b,.02,1.);vec2 dx=(X.xy/X.w-A.xy/A.w)*res*.5,dy=(Y.xy/Y.w-A.xy/A.w)*res*.5;gl_Position=A;gl_PointSize=max(3.,length(dx)*2.3);sq=clamp(abs(dy.y)/max(length(dx),.01),.12,1.);return;}
+ vec4 A=P*vec4(q,1.);gl_Position=A;gl_PointSize=max(3.,R*zm*2./A.w);}`;
 const LF=`#version 300 es
-precision highp float;in float sp;flat in float id;uniform float g;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float z=sqrt(1.-r),c=cos(id),s=sin(id);vec2 e=mat2(c,s,-s,c)*q;float cy=cos(sp),sy=sin(sp);vec3 n=vec3(e.x,e.y*cy-z*sy,e.y*sy+z*cy);
- float seam=min(min(abs(n.x),abs(n.y)),abs(abs(n.x)-.62*sqrt(max(0.,1.-n.y*n.y*.8))));float l=.35+.75*max(0.,dot(vec3(q.x,-q.y,z),normalize(vec3(-.3,.8,.6))));vec3 k=mix(vec3(.06,.02,.01),vec3(.88,.21,.025),smoothstep(.03,.11,seam))*l;o=vec4(k*1.25*g,smoothstep(1.,.86,r)*g);}`;
+precision highp float;in float sp;in float al;in float sq;flat in float id;uniform float g,shade;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;if(shade>.5){q.y/=sq;float e=max(0.,1.-dot(q,q));o=vec4(0,0,0,al*e);return;}float r=dot(q,q);if(r>1.)discard;float z=sqrt(1.-r),c=cos(id),s=sin(id);vec2 e=mat2(c,s,-s,c)*q;float cy=cos(sp),sy=sin(sp);vec3 n=vec3(e.x,e.y*cy-z*sy,e.y*sy+z*cy);
+ float seam=min(min(abs(n.x),abs(n.y)),abs(abs(n.x)-.62*sqrt(max(0.,1.-n.y*n.y*.8))));float l=.35+.75*max(0.,dot(vec3(q.x,-q.y,z),normalize(vec3(-.3,.8,.6))));vec3 k=mix(vec3(.06,.02,.01),vec3(.88,.21,.025),smoothstep(.03,.11,seam))*l;float c1=smoothstep(1.,.86,r)*g*al;o=vec4(k*1.25*c1,c1);}`;
 const AF=`#version 300 es
 precision highp float;in vec3 v;in float m;in float z;uniform float g;out vec4 o;void main(){float c=exp(-v.x*v.x*3.2),t=v.y*v.y,hd=pow(clamp(v.y,0.,1.),26.)*step(v.z,1.)*2.2;o=vec4(mix(vec3(.2,.13,1.),vec3(1.,.5,.13),m)*(t*.5+hd)*c*g*z*mix(.95,1.15,m)*smoothstep(1.,.965,v.y),1.);}`;
 const CF=`#version 300 es
@@ -757,18 +786,18 @@ async function Court(cv,ppf){
     load(P,tm){n=0;team=tm?1:0;sg=tm?.12:.042;gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferData(gl.ARRAY_BUFFER,P,gl.STATIC_DRAW);gl.bindFramebuffer(gl.FRAMEBUFFER,F.f);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,S2.f);gl.clear(gl.COLOR_BUFFER_BIT)},
     upto(k){if(k<=n)return;gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(pp.p);gl.bindFramebuffer(gl.FRAMEBUFFER,F.f);gl.viewport(0,0,fw,fh);gl.uniform1f(pp.u.sz,Math.max(2,sg*ppf*5.37));gl.uniform1f(pp.u.sg,sg);gl.bindVertexArray(pv);gl.drawArrays(gl.POINTS,n,k-n);n=k;gl.disable(gl.BLEND);gl.bindVertexArray(none);
       pass(pd,F,S1,1/fw,1/fh);pass(pd,S1,S2,.5/S1.w,.5/S1.h);const q=team?.9:.22;pass(pb,S2,S3,q/S2.w,0);pass(pb,S3,S2,0,q/S2.h);if(!team){pass(pb,S2,S3,1.15/S2.w,0);pass(pb,S3,S4,0,1.15/S2.h)}},
-    fire(x,y,m,t,one=0){const i=ap;ap=(ap+1)%AMAX;arcs[i*4]=x;arcs[i*4+1]=y;arcs[i*4+2]=(m?1:-1)*(t+1);arcs[i*4+3]=one;dirty=[Math.min(dirty[0],i),Math.max(dirty[1],i+1)]},
+    fire(x,y,m,t,one=0,ball=false){const i=ap;ap=(ap+1)%AMAX;arcs[i*4]=x;arcs[i*4+1]=y;arcs[i*4+2]=(m?1:-1)*(t+1);arcs[i*4+3]=Math.min(.99,one)+(ball?1:0);dirty=[Math.min(dirty[0],i),Math.max(dirty[1],i+1)]},
     calm(){arcs.fill(0);dirty=[0,AMAX]},
     // the canvas keeps its size; only the picture behind it gets coarser when the computer is slow, so nothing jumps
     size(w,h,q=1){w=Math.max(16,w|0);h=Math.max(16,h|0);if(w!==W||h!==H){W=cv.width=w;H=cv.height=h}const a=Math.max(16,w*q|0),b=Math.max(16,h*q|0);if(a===w0&&b===h0)return;w0=a;h0=b;if(T)T.forEach(t=>{gl.deleteTexture(t.t);gl.deleteFramebuffer(t.f)});T=[tex(a,b),tex(a>>2||1,b>>2||1),tex(a>>2||1,b>>2||1),tex(a>>4||1,b>>4||1),tex(a>>4||1,b>>4||1),tex(a>>2||1,b>>2||1),tex(a>>2||1,b>>2||1)]},
-    draw(P,{now=0,hot=[0,0,0],ln=[0,0,1,0],hg=1,zm=1,bl=1,aw=1.4,len=.62,ag=1,k=.3,cnt=0,az=0,vis=1,rw=[0,0,0,0],rg=[1,1,1,1],dl=0,cheer=0,wind=1,fly=true,tint=[.066,.056,.052],red=0,prog=1,E=[0,90,45]}={}){
+    draw(P,{now=0,hot=[0,0,0],ln=[0,0,1,0],hg=1,zm=1,bl=1,aw=1.4,len=.62,ag=1,k=.3,cnt=0,az=0,vis=1,rw=[0,0,0,0],rg=[1,1,1,1],dl=0,cheer=0,wind=1,dr=9,fly=true,tint=[.066,.056,.052],red=0,prog=1,E=[0,90,45]}={}){
       if(dirty[1]>dirty[0]){gl.bindBuffer(gl.ARRAY_BUFFER,abuf);gl.bufferSubData(gl.ARRAY_BUFFER,dirty[0]*16,arcs,dirty[0]*4,(dirty[1]-dirty[0])*4);dirty=[AMAX,0]}
-      // everything above the floor: the stand and the board, trails, balls dropping through, the rim and net, then all other balls
+      // everything above the floor: the stand and the board, trails, the back of the rim and net, a ball going through, their front, then all other balls
       const air=(P,w,h,q,mir)=>{gl.enable(gl.BLEND);
-        const over=()=>gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA),balls=n=>{if(ag<=0||!fly)return;over();gl.useProgram(pl.p);gl.bindVertexArray(lv);gl.uniformMatrix4fv(pl.u.P,false,P);gl.uniform1f(pl.u.now,now);gl.uniform1f(pl.u.zm,zm*q);gl.uniform1f(pl.u.net,n);gl.uniform1f(pl.u.g,Math.min(1,ag*2.2));gl.drawArrays(gl.POINTS,0,AMAX)};
-        over();gl.useProgram(ph.p);gl.bindVertexArray(hv);gl.uniformMatrix4fv(ph.u.P,false,P);gl.uniform2f(ph.u.res,w,h);gl.uniform1f(ph.u.now,now);gl.uniform1f(ph.u.wind,wind);gl.uniform1f(ph.u.zm,zm*q);gl.uniform4f(ph.u.lit,...tint,red);gl.uniform1f(ph.u.prog,prog);gl.uniform1f(ph.u.g,mir?hg*.25:hg);gl.uniform3f(ph.u.eye,Math.sin(az),Math.cos(az),0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,RIM);
+        const over=()=>gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA),balls=(n,sh=0)=>{if(ag<=0||!fly)return;over();gl.useProgram(pl.p);gl.bindVertexArray(lv);gl.uniformMatrix4fv(pl.u.P,false,P);gl.uniform1f(pl.u.now,now);gl.uniform1f(pl.u.zm,zm*q);gl.uniform1f(pl.u.net,n);gl.uniform1f(pl.u.shade,sh);gl.uniform2f(pl.u.res,w,h);gl.uniform1f(pl.u.g,Math.min(1,ag*3));gl.drawArrays(gl.POINTS,0,AMAX)};
+        if(!mir)balls(0,1);over();gl.useProgram(ph.p);gl.bindVertexArray(hv);gl.uniformMatrix4fv(ph.u.P,false,P);gl.uniform2f(ph.u.res,w,h);gl.uniform1f(ph.u.now,now);gl.uniform1f(ph.u.wind,wind);gl.uniform1f(ph.u.dr,dr);gl.uniform1f(ph.u.side,0);gl.uniform1f(ph.u.zm,zm*q);gl.uniform4f(ph.u.lit,...tint,red);gl.uniform1f(ph.u.prog,prog);gl.uniform1f(ph.u.g,mir?hg*.25:hg);gl.uniform3f(ph.u.eye,Math.sin(az),Math.cos(az),0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,RIM);
         if(ag>0&&fly){gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(pa.p);gl.bindVertexArray(av);gl.uniformMatrix4fv(pa.u.P,false,P);gl.uniform2f(pa.u.res,w,h);gl.uniform1f(pa.u.now,now);gl.uniform1f(pa.u.w,Math.max(.7,aw*q));gl.uniform1f(pa.u.len,len);gl.uniform1f(pa.u.g,mir?ag*.35:ag);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,54,AMAX)}
-        balls(1);over();gl.useProgram(ph.p);gl.bindVertexArray(hn);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,SN-RIM);balls(0);gl.disable(gl.BLEND);gl.bindVertexArray(none)};
+        const half=s=>{over();gl.useProgram(ph.p);gl.uniform1f(ph.u.side,s);gl.bindVertexArray(hn);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,SN-RIM);gl.uniform1f(ph.u.side,0)};half(-1);balls(1);half(1);balls(0);gl.disable(gl.BLEND);gl.bindVertexArray(none)};
       // its mirror image under the floor, small and smeared along the boards
       const Z=T[5],Pm=Float32Array.from(P,(v,i)=>i>7&&i<12?-v:v);gl.bindFramebuffer(gl.FRAMEBUFFER,Z.f);gl.viewport(0,0,Z.w,Z.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);air(Pm,Z.w,Z.h,.25,true);pass(pb,Z,T[6],.35/Z.w,0);pass(pb,T[6],Z,0,1.1/Z.h);
       gl.bindFramebuffer(gl.FRAMEBUFFER,T[0].f);gl.viewport(0,0,w0,h0);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -806,12 +835,12 @@ const SPOT=Uint8Array.from({length:4096},(_,c)=>{const y=(c/51|0)-5,x=Math.abs(c
 // adds the new shots to the box score
 const none=()=>[0,1,2,3,4].map(()=>[0,0]);let S=none(),seen=0,wrote=0;const count=(k,ms)=>{if(k===seen)return;for(let j=seen;j<k;j++){const v=V[list?list[j]:j],m=v>>12&1,z=S[where(v)];S[0][0]+=m;S[0][1]++;z[0]+=m;z[1]++}seen=k;if(k<40||k===L||ms-wrote>90){wrote=ms;score(S,sel>=0,k===L)}};
 function choose(k,ms){sel=k;$('all').setAttribute('aria-pressed',k<0);$('nw').setAttribute('aria-pressed',k===NU);$('team').value=k<0||k===NU?-1:k;$('team').classList.toggle('on',k>=0&&k!==NU);$('hero').classList.toggle('pick',k>=0);goal=k<0?PLAIN_:paintOf(FANS.home[k][3]||'777777');if(FIX)tint=[...goal];letter();$('top').firstChild.textContent=k<0?'The long two is dead':`${D.t[k][0]} took ${FANS.home[k][2]} long two${FANS.home[k][2]===1?'':'s'}`;list=null;if(k>=0){list=[];for(let i=0;i<N;i++)if(TM[i]===k)list.push(i)}L=list?list.length:N;const P=new Float32Array(L*3);for(let j=0;j<L;j++){const i=list?list[j]:j;P[j*3]=X[i];P[j*3+1]=Y[i];P[j*3+2]=M[i]}
-  C.load(P,k>=0);C.calm();if(FIX&&!CAL)for(let j=0;j<(k<0?1000:700);j++){const r=Math.random()*L|0,i=list?list[r]:r;if(Y[i]<42)C.fire(X[i],Y[i],M[i],10-Math.random()*2.3)}tally();t0=ms;dur=k<0?15000:7000;pace=k<0?tempo(L,15,7,1.2,1.9):tempo(L,7,3.5,1.6,1.8);cur=0;lastFire=0;shown=0;pt0=-1e9;act=-1;fresh=ms>0;dk=fk=-1;airT=ms;hot[2]=0;$('tip').style.opacity=0;
+  C.load(P,k>=0);C.calm();if(FIX&&!CAL)for(let j=0;j<(k<0?1000:700);j++){const r=Math.random()*L|0,i=list?list[r]:r;if(Y[i]<42)C.fire(X[i],Y[i],M[i],10-Math.random()*2.3,0,j%36===0)}tally();t0=ms;dur=k<0?15000:7000;pace=k<0?tempo(L,15,7,1.2,1.9):tempo(L,7,3.5,1.6,1.8);cur=0;lastFire=0;shown=0;pt0=-1e9;act=-1;fresh=ms>0;dk=fk=-1;airT=ms;hot[2]=0;$('tip').style.opacity=0;
   $('sub').textContent=k<0?'Every shot, 2025–26 women’s college season':'Every shot, 2025–26 season';S=none();seen=0;
   document.querySelector('.key').dataset.team=k<0?0:1;$('kn').textContent=k<0?'= 10,000 fans':'= 10 fans, average home game';
   // what the four callouts say
   const T=none();for(let j=0;j<L;j++){const v=V[list?list[j]:j],z=T[where(v)];z[0]+=v>>12&1;z[1]++}
-  $('tags').innerHTML=T.slice(1).map(([m,n],i)=>`<div class="tag"><b>${fmt(n)}</b><span>${NAMES[i]}</span>${n?`<span>${k<0?`<i class="dot" style="background:${hue(m/n)}"></i>`:''}${Math.round(m/n*100)}% made<i class="pts"> = ${((i===3?3:2)*m/n).toFixed(2)} points a shot</i></span>`:''}</div>`).join('');boxes=null;if(k<0&&T[3][1]!==12983||k>=0&&T[3][1]!==FANS.home[k][2]||T[1][1]+T[2][1]+T[3][1]+T[4][1]!==L)console.error('regions do not match',T);
+  $('tags').innerHTML=T.slice(1).map(([m,n],i)=>`<div class="tag"><b>${fmt(n)}</b><span>${NAMES[i]}</span>${n?`<span>${k<0?`<i class="dot" style="background:${hue(m/n)}"></i>`:''}${Math.round(m/n*100)}% made<i class="pts"> = ${((i===3?3:2)*m/n).toFixed(2)} points a shot</i></span>`:''}</div>`).join('');wires.forEach(g=>g.style.opacity=0);drops=[];swish=-9;boxes=null;if(k<0&&T[3][1]!==12983||k>=0&&T[3][1]!==FANS.home[k][2]||T[1][1]+T[2][1]+T[3][1]+T[4][1]!==L)console.error('regions do not match',T);
   C.crowd(k<0?null:FANS.home[k][3]);seat=FIX?1e9:0}
 function view(ms){const s=above*above*(3-2*above);AZ=(drag+(FIX?.06:Math.sin((ms-clock0)/9000)*.12*(1-s)))*(1-s);$('hero').classList.toggle('up',above>.5);return SEAT.aim($('stage').clientWidth,$('stage').clientHeight,AZ,s)}
 // four callouts around the court. The words stand still while the court sways; only the thin lines follow the floor
@@ -836,6 +865,7 @@ let act=-1,pin=-1,rw=[0,0,0,0],gr=[0,0,0,0],lit=-2;const trs=[...document.queryS
 trs.slice(1).forEach((t,i)=>{const b=t.querySelector('button'),set=(k)=>{pin=k;if(CAL)one()};t.onpointerenter=e=>{if(e.pointerType==='mouse')set(i)};t.onpointerleave=e=>{if(e.pointerType==='mouse')set(-1)};t.onclick=()=>{if(!matchMedia('(hover:hover)').matches)set(pin===i?-1:i)};b.onfocus=()=>{if(b.matches(':focus-visible'))set(i)};b.onblur=()=>set(-1)});
 let ready=false,q=1,slow=0,last=0,pt0=-1e9,lineT=-1e9,due=false,fresh=false,dk=-1,fk=-1,nk=-1,airT=0;
 // the lines are on the floor from the first moment; the button takes them away and brings them back
+let drops=[],swish=-9;const hang=(x,y)=>{const top=11.9+.16*Math.hypot(x,y);return .26+Math.sqrt((top-6.8)/16.1)+Math.sqrt((top-10)/16.1)};
 const lines=ms=>{const e=KIT.ease((ms-lineT)/600);return/bare/.test(hash)&&!due?0:FIX?(due===2?0:1):due===2?1-e:e};
 // after the last shot the regions light up one after another, from the hoop out, and the long twos last
 const TOUR=[[0,0],[1,2.4],[3,4.8],[2,7.2]],END=10.8;
@@ -852,13 +882,15 @@ function frame(ms){
   const u=Math.min(1,(ms-t0)/dur),[up,per]=pace(u),k=u>=1?L:Math.min(L,Math.floor(up)),e=k/L,now=FIX?10:(ms-clock0)/1000;
   const was=cur;if(k>cur){cur=k;C.upto(k)}count(cur,ms);
   // shots in the air: every one of them while they come slowly, then a sample of the real ones. After the last shot nothing is thrown
-  if(!FIX&&u<1){const rate=(sel<0?360:290)*(w<700?.6:1);if(ms-lastFire>400)lastFire=ms-30;let f=(ms-lastFire)/1000*rate+carry;lastFire=ms;carry=f%1;f=Math.min(k-was,Math.max(1,f|0));const one=Math.max(0,1-Math.log(Math.max(2,per)/2)/3),all=f===k-was;
-    for(let j=0;j<f;j++){const r=all?was+j:was+Math.random()*(k-was)|0,i=list?list[Math.min(L-1,r)]:Math.min(N-1,r);if(Y[i]<42)C.fire(X[i],Y[i],M[i],all?now:now-Math.random()*.03,one)}airT=ms}
-  const aloft=FIX||ms-airT<5000,wind=FIX?1:1-KIT.ease((ms-airT-2200)/1600);
+  if(!FIX&&u<1){const rate=(sel<0?200:180)*(w<700?.6:1),share=(w<700?3.4:4.5)/Math.min(per,rate);if(ms-lastFire>400)lastFire=ms-30;let f=(ms-lastFire)/1000*rate+carry;lastFire=ms;carry=f%1;f=Math.min(k-was,Math.max(1,f|0));const one=Math.max(0,1-Math.log(Math.max(2,per)/2)/3),all=f===k-was;
+    for(let j=0;j<f;j++){const r=all?was+j:was+Math.random()*(k-was)|0,i=list?list[Math.min(L-1,r)]:Math.min(N-1,r);if(Y[i]<42){const t=all?now:now-Math.random()*.03,at=t+hang(X[i],Y[i]),ball=Math.random()<share&&!(M[i]&&drops.some(d=>Math.abs(d-at)<.3));C.fire(X[i],Y[i],M[i],t,one,ball);if(ball&&M[i])drops.push(at)}}airT=ms}
+  // the net moves when a ball goes through it
+  for(let j=drops.length;j--;)if(drops[j]<=now){swish=Math.max(swish,drops[j]);drops.splice(j,1)}
+  const aloft=FIX||ms-airT<5000,wind=FIX?1:KIT.ease((per-12)/40)*(1-KIT.ease((ms-airT-2200)/1600));
   const i=list?list[Math.max(0,cur-1)]:Math.max(0,cur-1),day=DAY[Math.min(N-1,i)],full=sel<0?SUM[u>=1?199:day]/1e4:FANS.home[sel][0]/10;seat=seat>full+9||FIX?full+4:seat+(full*(sel<0?1:e)+4-seat)*.08;
   for(let j=0;j<3;j++)tint[j]+=(goal[j]-tint[j])*(FIX?1:.05);C.clock(FIX?0:Math.ceil(30*(1-u)));const red=FIX?.42:u<1?0:Math.exp(-Math.max(0,ms-t0-dur-900)/900),over=ms-t0-dur,cheer=FIX||u<1?0:KIT.ease((over-150)/450)*(1-KIT.ease((over-4200)/1600));
   above+=(want-above)*(FIX?1:.07);if(Math.abs(want-above)<.001)above=want;if(!dragging)drag+=dragV,dragV*=.92;drag=Math.max(-.85,Math.min(.85,drag));
-  const lv=lines(ms),ln=[1,lv,1,lv],Q=regions(ms,dt),zm=h*dp/2/Math.tan(.25);V0=view(ms);C.draw(V0.m,{now,hot,ln,rw,rg:Q.rg,dl:Q.dl*lv,cheer,wind,fly:aloft,zm,aw:Math.max(1.1,w*dp/1100),ag:(1-above*.86)*(sel<0?.40:.44),bl:1,cnt:seat,az:AZ,vis:1-above,tint,red,prog:FIX?1:e,E:V0.e});
+  const lv=lines(ms),ln=[1,lv,1,lv],Q=regions(ms,dt),zm=h*dp/2/Math.tan(.25);V0=view(ms);C.draw(V0.m,{now,hot,ln,rw,rg:Q.rg,dl:Q.dl*lv,cheer,wind,dr:FIX?9:now-swish,fly:aloft,zm,aw:Math.max(1.1,w*dp/1100),ag:(1-above*.86)*(sel<0?.40:.44),bl:1,cnt:seat,az:AZ,vis:1-above,tint,red,prog:FIX?1:e,E:V0.e});
   // words are written only when they change
   if(nk!==cur){nk=cur;$('n').textContent=fmt(cur)+(cur===1?' shot':' shots')}const dd=u>=1?-2:day;if(dk!==dd){dk=dd;$('fn').textContent=sel<0?(SUM[u>=1?199:day]/1e6).toFixed(1)+' million fans':fmt(FANS.home[sel][0])+' fans at a home game';$('d').textContent=FIX&&!at&&sel<0?'November 3, 2025 to April 5, 2026':date(day)}
   if(u>=1&&!shown){shown=1;if(!FIX)pt0=ms+500}if(w>700&&(shown||Q.al.some(a=>a>0)))label(V0,Q.al);else if(boxes?.[0][2]!==undefined&&!shown)label(V0,Q.al);
@@ -883,7 +915,7 @@ let on=true;new IntersectionObserver(e=>on=e[0].isIntersecting).observe($('stage
 const at=hash.match(/at=([\d.]+)/),pick=hash.match(/team=([^&]+)/);let k0=-1;if(pick)k0=D.t.findIndex(t=>t[0]===decodeURIComponent(pick[1]));else if(/^#[a-z-]+$/.test(hash))k0=D.t.findIndex(t=>slug(t[0])===hash.slice(1));const own=k0>=0&&!pick||/^#[a-z]+$/.test(hash)&&!!document.querySelector('section'+hash);
 // the graphics card gets everything once before the show, behind the drawn court, and that also tells how sharp the picture can be. If the card never answers, the show starts anyway
 if(!FIX&&!at){const st=$('stage'),w=st.clientWidth,h=st.clientHeight,d0=Math.min(2,devicePixelRatio||1,Math.sqrt(5e6/(w*h))),gl=C.gl,done=()=>new Promise(r=>{const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const t=performance.now(),f=()=>{if(gl.clientWaitSync(s,0,0)===gl.TIMEOUT_EXPIRED&&performance.now()-t<1200)setTimeout(f,1);else{gl.deleteSync(s);r()}};f()});
-  C.size(w*d0,h*d0,1);C.words('A','A');C.load(new Float32Array(3000).map((_,i)=>i%3?i%7:i%11),k0>=0);C.upto(1000);for(let i=0;i<900;i++)C.fire(i%40-20,i%23,i&1,1-Math.random()*2,i&2?1:0);
+  C.size(w*d0,h*d0,1);C.words('A','A');C.load(new Float32Array(3000).map((_,i)=>i%3?i%7:i%11),k0>=0);C.upto(1000);for(let i=0;i<900;i++)C.fire(i%40-20,i%23,i&1,1-Math.random()*2,i&2?1:0,!(i&2));
   const shot=z=>C.draw(SEAT.aim(w,h,z,above).m,{now:1,zm:h*d0/2/Math.tan(.25),ln:[1,1,1,1],ag:.4,cnt:1100,az:z,vis:1-above,tint,rw:[.2,.2,.2,.2],rg:[1,1,1,1],dl:1,cheer:.5,E:SEAT.aim(w,h,z,above).e});
   shot(0);await done();shot(.01);await done();const a=performance.now();for(let i=0;i<4;i++)shot(i*.02);await done();const cost=(performance.now()-a)/4;if(cost>50)q=Math.max(.6,Math.sqrt(35/cost));C.calm()}
 choose(k0,CAL||(hash&&!at&&!own)?-1e6:performance.now());if(/still/.test(hash))document.body.classList.add('shot');
