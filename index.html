@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The long two is dead</title>
-<meta name="description" content="Every shot of the 2025–26 women’s college basketball season, 707,416 of them, lit up on the court where it was taken. Almost nobody shoots the long two.">
+<meta name="description" content="Every shot of the 2025–26 women’s college basketball season, 707,416 of them, lit up on the floor where it was taken. Hardly anyone takes the long two.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The long two is dead">
-<meta property="og:description" content="Every shot of the 2025–26 women’s college basketball season, 707,416 of them, lit up on the court where it was taken. Almost nobody shoots the long two.">
+<meta property="og:description" content="Every shot of the 2025–26 women’s college basketball season, 707,416 of them, lit up on the floor where it was taken. Hardly anyone takes the long two.">
 <meta property="og:image" content="thumbnail.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23e8701f'/%3E%3Cpath d='M1 16h30M16 1v30M6 5c6 6 6 16 0 22M26 5c-6 6-6 16 0 22' stroke='%23260e04' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
@@ -51,7 +51,7 @@ details{border-top:1px solid var(--line);padding-top:8px;font-size:16px}summary{
 .st h1,.st h2{font-size:clamp(42px,4.7vw,72px);max-width:17ch;font-family:"Big Shoulders Display",Barlow,sans-serif;font-weight:900;letter-spacing:-.005em;line-height:.94;text-wrap:balance;margin:0}.st p{margin:18px 0 0;max-width:46ch}.st .note{font-size:15px;line-height:1.45;margin-top:14px;border:0;padding:0}.st .note summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:var(--soft);text-decoration:underline;text-underline-offset:4px;list-style:none}.st .note summary::-webkit-details-marker{display:none}.st .note p{margin:0 0 6px;max-width:88ch;color:#c9bcab}
 .st .n{font-size:1.9em;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-right:.15em;color:var(--ink)}
 .st canvas,.st svg{display:block;width:100%}.st canvas{mix-blend-mode:screen}.st canvas.solid{mix-blend-mode:normal}.st .fig{position:relative}
-.two{display:grid;grid-template-columns:minmax(270px,390px) minmax(0,1fr);gap:clamp(24px,5vw,84px);align-items:center}.two.flip{grid-template-columns:minmax(0,1fr) minmax(270px,390px)}
+.two{display:grid;grid-template-columns:minmax(270px,390px) minmax(0,1fr);gap:clamp(24px,5vw,84px);align-items:center}.two.flip{grid-template-columns:minmax(0,1fr) minmax(270px,390px)}.two h1,.two h2{font-size:clamp(42px,4.7vw,66px)}
 .head h1,.head h2{max-width:26ch}.head{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px clamp(24px,5vw,84px);align-items:end;margin-bottom:30px}.head p{margin:0;max-width:52ch}@media(max-width:900px){.head{grid-template-columns:minmax(0,1fr)}}
 .tp{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#1c120d;border-radius:8px;padding:8px 13px;font-size:15px;line-height:1.35;opacity:0;max-width:min(300px,90%);z-index:2}.tp b{display:block;font-size:17px;font-weight:800}
 @media(max-width:900px){.two,.two.flip{grid-template-columns:minmax(0,1fr)}.two,.two.flip{gap:0}.two>div:not(.fig){display:contents}.two .fig{order:1;margin-top:26px}.two .note{order:2}.two select{margin-top:18px}}
@@ -111,11 +111,26 @@ const KIT=(()=>{
   function ball(g,x,y,r,rot=0,dark=0){g.save();g.translate(x,y);const q=g.createRadialGradient(-r*.35,-r*.45,r*.1,0,0,r*1.05);q.addColorStop(0,'#ffa35c');q.addColorStop(.45,'#e8701f');q.addColorStop(1,'#7c2f08');g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.save();g.clip();g.rotate(rot);g.strokeStyle='rgba(38,14,4,.85)';g.lineWidth=Math.max(.8,r*.09);g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.moveTo(0,-r);g.lineTo(0,r);g.stroke();for(const s of[-1,1]){g.beginPath();g.arc(s*r*1.38,0,r*.95,0,7);g.stroke()}g.restore();if(dark){g.fillStyle=`rgba(13,9,8,${dark})`;g.beginPath();g.arc(0,0,r+.5,0,7);g.fill()}g.restore()}
   // scoreboard digits
   const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
-  function led(g,s,x,y,h,col='#ff4a2b'){const w=h*.54,t=h*.115,G=h*.2;let W=0;for(const c of s)W+=c===':'?t+G:w+G;W-=G;let o=x-W/2;g.save();g.shadowColor=col;const P={a:[0,0,1,0],b:[1,0,1,.5],c:[1,.5,1,1],d:[0,1,1,1],e:[0,.5,0,1],f:[0,0,0,.5],g:[0,.5,1,.5]};
+  // each digit is drawn once with its glow and then reused
+  const LED=new Map();
+  function led(g,s,x,y,h,col='#ff4a2b'){const k=g.getTransform().a||1,w=h*.54,t=h*.115,G=h*.2,pad=h*.6;let W=0;for(const c of s)W+=c===':'?t+G:w+G;W-=G;let o=x-W/2;
+    for(const c of s){const key=c+'|'+h+'|'+col+'|'+k;let q=LED.get(key);if(!q){if(LED.size>90)LED.clear();q=sheet((w+2*pad)*k,(h+2*pad)*k);const e=q.getContext('2d');e.scale(k,k);digits(e,c,pad+(c===':'?t:w)/2,pad,h,col);LED.set(key,q)}g.drawImage(q,o-pad,y-pad,q.width/k,q.height/k);o+=(c===':'?t:w)+G}}
+  function digits(g,s,x,y,h,col){const w=h*.54,t=h*.115,G=h*.2;let W=0;for(const c of s)W+=c===':'?t+G:w+G;W-=G;let o=x-W/2;g.save();g.shadowColor=col;const P={a:[0,0,1,0],b:[1,0,1,.5],c:[1,.5,1,1],d:[0,1,1,1],e:[0,.5,0,1],f:[0,0,0,.5],g:[0,.5,1,.5]};
     for(const c of s){if(c===':'){g.fillStyle=col;g.shadowBlur=h*.22;for(const v of[.3,.7])g.fillRect(o,y+h*v-t/2,t,t);o+=t+G;continue}for(const pass of[0,1])for(const k in P){const lit=SEG[c].includes(k);if(lit!==!!pass)continue;const [a,b,d,e]=P[k],n=t*.32;g.strokeStyle=lit?col:'rgba(255,120,80,.09)';g.shadowBlur=lit?h*.22:0;g.lineWidth=t;g.lineCap='butt';g.beginPath();a===d?(g.moveTo(o+a*(w-t)+t/2,y+t/2+b*(h-t)+n),g.lineTo(o+a*(w-t)+t/2,y+t/2+e*(h-t)-n)):(g.moveTo(o+t/2+n,y+t/2+b*(h-t)),g.lineTo(o+w-t/2-n,y+t/2+b*(h-t)));g.stroke()}o+=w+G}g.restore()}
+  // fans in the dark behind a figure, a little out of focus: only a mood, no data
+  function crowd(w,h,s){const q=2,c=sheet(w/q,h/q),g=c.getContext('2d'),SH=[[120,114,106],[46,44,46],[24,23,28],[88,64,44],[96,34,38],[38,46,92],[44,70,54],[118,92,38],[70,42,98]],SK=[[168,116,86],[122,76,50],[78,48,34],[188,138,106]],HR=[[24,17,14],[52,32,20],[96,68,38],[30,22,20]];g.scale(1/q,1/q);seed=23;g.lineCap='round';
+    for(let y=-s*.3,r=0;y<h+s;y+=s*.7,r++){const l=.5+.5*Math.min(1,y/h);
+      // the back of the row, darker, so that every row stands apart
+      g.fillStyle='rgba(6,4,4,.55)';g.fillRect(0,y+s*.34,w,s*.7);
+      for(let x=-s+(r%2)*s*.42;x<w+s;x+=s*.84){const a=rnd(),b=rnd(),d=rnd(),e=rnd(),k=rnd();if(a<.1)continue;const X=x+(b-.5)*s*.26,Y=y+(d-.5)*s*.16,R=s*.17,f=(v,m=1)=>`rgb(${v.map(z=>z*l*m|0)})`,sh=SH[e*9|0],sk=SK[a*97%4|0];
+        g.fillStyle=f(sh);g.beginPath();g.moveTo(X-s*.38,Y+s*1.1);g.quadraticCurveTo(X-s*.4,Y+s*.36,X-s*.14,Y+s*.27);g.lineTo(X+s*.14,Y+s*.27);g.quadraticCurveTo(X+s*.4,Y+s*.36,X+s*.38,Y+s*1.1);g.fill();
+        // now and then somebody has both arms up
+        if(k>.93){g.strokeStyle=f(sh);g.lineWidth=s*.13;for(const z of[-1,1]){g.beginPath();g.moveTo(X+z*s*.3,Y+s*.42);g.lineTo(X+z*s*.37,Y-s*.2);g.stroke()}g.fillStyle=f(sk);for(const z of[-1,1]){g.beginPath();g.arc(X+z*s*.37,Y-s*.28,s*.075,0,7);g.fill()}}
+        g.fillStyle=f(sk,.8);g.fillRect(X-s*.06,Y+s*.1,s*.12,s*.2);g.fillStyle=f(HR[k*41%4|0]);g.beginPath();g.arc(X,Y-s*.03,R*1.12,0,7);if(d>.55)g.rect(X-R*1.1,Y-s*.02,R*2.2,s*.24);g.fill();g.fillStyle=f(sk);g.beginPath();g.ellipse(X,Y+s*.035,R*.84,R*.98,0,0,7);g.fill()}}
+    return c}
   const near=(v,goal,dt,k=9)=>CAL||FIX?goal:Math.abs(goal-v)<.002?goal:v+(goal-v)*(1-Math.exp(-dt*k));
   const tip=(el,x,y,w,parts)=>{if(!parts){el.style.opacity=0;return}el.replaceChildren(...parts.map((p,i)=>Object.assign(document.createElement(i?'span':'b'),{textContent:p})));el.style.opacity=1;const a=el.offsetWidth,b=el.offsetHeight;el.style.transform=`translate(${Math.round(clamp(x-a/2,4,Math.max(4,w-a-4)))}px,${Math.round(y-b-14<4?y+18:y-b-14)}px)`};
-  return{BG,wood,court,ball,led,CAL,FIX,RAMP,rgb,mix,css,fmt,u16,clamp,ease,sheet,bloom,light,tone,stage,near,tip}
+  return{BG,crowd,wood,court,ball,led,CAL,FIX,RAMP,rgb,mix,css,fmt,u16,clamp,ease,sheet,bloom,light,tone,stage,near,tip}
 })();
 
 </script>
@@ -130,7 +145,7 @@ const KIT=(()=>{
     <div id="say" aria-hidden="true"></div>
     <div id="tip" role="status"></div>
   </div>
-  <header id="top"><h1>The long two is dead</h1><p id="sub">Every shot of the 2025–26 women’s college season. The dark ring is the long two, the shot just inside the three-point line. Almost nobody takes it.</p></header>
+  <header id="top"><h1>The long two is dead</h1><p id="sub">Every shot of the 2025–26 women’s college season. The dark ring just inside the arc is the long two. Hardly anyone takes it.</p></header>
   <div id="foot">
     <div class="key"><b style="color:var(--ink)">Shooting percentage</b><i id="ramp"></i><span><em style="font-style:normal">25%</em><em style="font-style:normal">60%</em></span><em id="kn">Brighter means more shots.</em> <em id="kf">Each fan is 10,000 people.</em></div>
     <div class="ctl"><select id="team" aria-label="Team"></select><button id="above">See it from above</button><button id="paint">Hide the lines</button><button id="again">Replay the season</button></div>
@@ -139,7 +154,7 @@ const KIT=(()=>{
 
 <section class="st" id="leap"><div class="in">
   <div class="head"><h2>Take the three</h2>
-  <p>One step back, a three earned 38% more points per shot than a long two. Each board is one foot of floor. Taller means more points per shot, brighter means more shots.</p></div>
+  <p>One step back, shots fall almost as often and count for three. That’s 38% more points per shot than a long two. Each board is a foot of floor. Taller scores more, brighter gets more shots.</p></div>
   <div class="fig"><canvas class="solid" id="leapc" role="img" aria-label="Thirty upright floor boards in a row, one for each foot from the hoop. Their height is points per shot. The first boards are the tallest, at 1.28 points. They drop to 0.65 by nine feet and stay low up to the three-point line, where they are also darkest. At the line they leap from 0.68 to 0.94 points, because about the same share of shots now counts for three."></canvas><div class="tp" id="leapt" role="status"></div></div>
 </div></section>
 <script>
@@ -147,10 +162,12 @@ const KIT=(()=>{
 const D={"b":[[-21.5,21330,0.6396,0.6327,0.6469],[-20.5,23259,0.6264,0.6199,0.6336],[-19.5,57014,0.5993,0.5942,0.6042],[-18.5,74928,0.5404,0.5367,0.5446],[-17.5,62667,0.4758,0.4704,0.4803],[-16.5,31678,0.4127,0.4067,0.4185],[-15.5,24665,0.3644,0.3578,0.3705],[-14.5,20925,0.3456,0.3379,0.3526],[-13.5,15052,0.3302,0.3222,0.3382],[-12.5,15018,0.3207,0.3135,0.3288],[-11.5,11965,0.3203,0.3121,0.3286],[-10.5,12517,0.3276,0.3195,0.336],[-9.5,12222,0.3288,0.3207,0.3366],[-8.5,12098,0.3354,0.3276,0.3435],[-7.5,11922,0.3254,0.3167,0.3348],[-6.5,12391,0.3374,0.329,0.3455],[-5.5,13345,0.3384,0.3309,0.3461],[-4.5,10141,0.3349,0.3258,0.3436],[-3.5,8004,0.3265,0.316,0.3371],[-2.5,6619,0.3339,0.3231,0.3446],[-1.5,4044,0.3484,0.3339,0.3623],[-0.5,2320,0.3504,0.3306,0.3707],[0.5,15276,0.3149,0.3071,0.3221],[1.5,61647,0.3212,0.3176,0.325],[2.5,72613,0.3084,0.305,0.3119],[3.5,45389,0.3032,0.2983,0.3073],[4.5,25862,0.2995,0.2937,0.3052],[5.5,10430,0.2922,0.2838,0.3012],[6.5,4844,0.2702,0.2575,0.2836],[7.5,1949,0.2791,0.2574,0.2985]],"i":[12983,0.3414,0.6827],"o":[149536,0.3144,0.9432],"gain":0.3814,"ci":[0.34847047990076974,0.41625177979374867]},K=KIT,cv=document.getElementById('leapc'),tp=document.getElementById('leapt'),R=22.146,X1=30.25;
 // [feet outside the line, shots, share made, low, high]
 const B=D.b.map(([e,n,m,a,b])=>({e,x:R+e,n,m,a,b,v:e<0?2:3,p:m*(e<0?2:3),up:0,lit:0,hit:-9})),nmax=Math.max(...B.map(b=>b.n)),N=B.length;
-let X0=-5.6,F,X,Y,nar,fs,y0,rim,br,lane,path,W,H;
+let back,X0=-5.6,F,X,Y,nar,fs,y0,rim,br,lane,path,W,H;
 const rise=(i,t)=>{const u=K.clamp((t-.1-i*.035-(B[i].v===3?.55:0))/.85),e=1-(1-u)**4;return e};
 function make(w,h,dp){W=w;H=h;nar=w<640;fs=nar?15:16;X0=nar?-4.4:-5.6;F=(w-(nar?0:16))/(X1-X0);X=v=>(nar?0:16)+(v-X0)*F;const b=nar?56:62,t=nar?122:152;y0=h-b;Y=v=>y0-(y0-t)*v/1.29;rim=Y(1.279)-(nar?40:62);br=Math.max(5,.39*F);lane=2*br+(nar?11:18);
   const U=F/.42,wd=K.wood(N*F*dp,(y0-Y(1.29))*dp,U*dp,true,.92);
+  // the crowd behind the hoop, fading toward the boards
+  back=K.sheet(w*dp,h*dp);{const g=back.getContext('2d');g.scale(dp,dp);g.imageSmoothingQuality='high';g.globalAlpha=nar?.4:.5;g.drawImage(K.crowd(w,y0,nar?26:46),0,0,w,y0);g.globalAlpha=1;g.globalCompositeOperation='destination-in';for(const [q,l] of[[g.createLinearGradient(0,0,0,y0),[[0,0],[.2,1],[.55,.8],[1,.1]]],[g.createLinearGradient(0,0,w,0),[[0,0],[.1,1],[.5,.85],[.8,.5],[1,.12]]]]){for(const [p,a] of l)q.addColorStop(p,`rgba(0,0,0,${a})`);g.fillStyle=q;g.fillRect(0,0,w,h)}}
   // each board: its own piece of maple, dimmed where few shots were taken, and a strip of light on top
   B.forEach((q,i)=>{const bw=F-(nar?1:2),bh=y0-Y(q.p),c=q.cv=K.sheet(bw*dp,bh*dp),g=c.getContext('2d'),s=Math.sqrt(q.n/nmax);g.drawImage(wd,i*F*dp,0,c.width,c.height,0,0,c.width,c.height);
     const d=g.createLinearGradient(0,0,0,c.height),k=.03+.86*(1-s)**1.15;d.addColorStop(0,`rgba(13,9,8,${k})`);d.addColorStop(1,`rgba(13,9,8,${Math.min(.95,k+.42)})`);g.fillStyle=d;g.fillRect(0,0,c.width,c.height);
@@ -161,6 +178,7 @@ function make(w,h,dp){W=w;H=h;nar=w<640;fs=nar?15:16;X0=nar?-4.4:-5.6;F=(w-(nar?
 let hot=-1,dim=0;
 function draw(g,w,h,t,dt){const T=(s,x,y,o={})=>{g.font=`${o.w||500} ${o.s||fs}px ${o.w===900?'"Big Shoulders Display"':'Barlow'},sans-serif`;g.fillStyle=o.c||'#c9bcab';g.textAlign=o.a||'left';if(o.o){g.strokeStyle='rgba(20,11,6,.85)';g.lineWidth=5;g.lineJoin='round';g.strokeText(s,x,y)}g.fillText(s,x,y)};
   const xl=X(R),b0=X(B[0].x-.5),gap=nar?1:2,live=!K.CAL&&!K.FIX;dim=K.near(dim,hot>=0?1:0,dt);
+  g.drawImage(back,0,0,w,h);
   // scale
   for(const v of[.5,1]){g.fillStyle='#2b221c';g.fillRect(nar?26:40,Y(v),b0-(nar?26:40),1);T(v.toFixed(1),0,Y(v)+5)}
   nar?T('Points per shot',0,14):(T('Points',0,Y(1.29)-18),T('per',0,Y(1.29)+2),T('shot',0,Y(1.29)+22));
@@ -182,10 +200,10 @@ function draw(g,w,h,t,dt){const T=(s,x,y,o={})=>{g.font=`${o.w||500} ${o.s||fs}p
   // the painted line
   const f=K.ease((t-1.6)/.7),tl=Math.min(...B.filter(b=>b.v===3).map(b=>Y(b.p)))-lane-(nar?38:Math.min(92,F*2.35))*.74,lh=(y0-tl)*f;g.fillStyle='#fbf6ee';g.fillRect(xl-(nar?1.5:2.5),y0-lh,nar?3:5,lh);g.globalAlpha=f;T('Three-point line',xl-(nar?7:13),tl+(nar?10:12),{a:'right',c:'#fbf6ee',w:700,s:nar?15:17});
   // the same shots if they had counted two
-  const e=K.ease((t-2.7)/.8);if(e>0){g.globalAlpha=e;g.strokeStyle='#fbf6ee';g.lineWidth=2;g.lineCap='butt';g.setLineDash(nar?[3,3]:[5,5]);g.beginPath();for(const q of B)if(q.v===3){g.moveTo(X(q.x-.5)+gap/2,Y(q.m*2));g.lineTo(X(q.x+.5)-gap/2,Y(q.m*2))}g.stroke();g.setLineDash([]);if(!nar)T('If they counted two',X(X1)-14,Y(.47)+4,{a:'right',c:'#fbf6ee',o:1,s:K.clamp(F*.46,14,16)});else T('If worth 2',xl+7,Y(.47)+3,{c:'#fbf6ee',o:1,s:14})}
+  const e=K.ease((t-2.7)/.8);if(e>0){g.globalAlpha=e;g.strokeStyle='#fbf6ee';g.lineWidth=2;g.lineCap='butt';g.setLineDash(nar?[3,3]:[5,5]);g.beginPath();for(const q of B)if(q.v===3){g.moveTo(X(q.x-.5)+gap/2,Y(q.m*2));g.lineTo(X(q.x+.5)-gap/2,Y(q.m*2))}g.stroke();g.setLineDash([]);if(!nar)T('If threes counted two',X(X1)-14,Y(.47)+4,{a:'right',c:'#fbf6ee',o:1,s:K.clamp(F*.46,14,16)});else T('If worth 2',xl+7,Y(.47)+3,{c:'#fbf6ee',o:1,s:14})}
   // the two numbers stand on their boards
-  const n=K.ease((t-2)/.8);if(n>0){g.globalAlpha=n;const z=nar?38:Math.min(92,F*2.35);for(const [d,v,c,a,k] of[[-1,D.i[2],'#cdbfae','34% go in',2],[1,D.o[2],'#fbf6ee','31% go in',3]]){const top=Math.min(...B.filter(b=>Math.abs(b.e-d*1.5)<1.6).map(b=>Y(b.p)));
-      const o={a:d<0?'right':'left',c:'#fbf6ee',o:1},x=xl+d*(nar?7:15),z2=nar?14:K.clamp(F*.54,15,20);g.globalAlpha=n*(1-.88*dim);T(v.toFixed(2),x,top-lane,{a:o.a,w:900,s:z,c});g.globalAlpha=n;T(a,x,Y(.33),{...o,w:700,s:z2});T(`each worth ${k}`.slice(nar?5:0),x,Y(.33)+(nar?19:26),{...o,s:z2})}}
+  const n=K.ease((t-2)/.8);if(n>0){g.globalAlpha=n;const z=nar?38:Math.min(92,F*2.35);for(const [d,v,c,a,k] of[[-1,D.i[2],'#cdbfae','34% made',2],[1,D.o[2],'#fbf6ee','31% made',3]]){const top=Math.min(...B.filter(b=>Math.abs(b.e-d*1.5)<1.6).map(b=>Y(b.p)));
+      const o={a:d<0?'right':'left',c:'#fbf6ee',o:1},x=xl+d*(nar?7:15),z2=nar?14:K.clamp(F*.54,15,20);g.globalAlpha=n*(1-.88*dim);T(v.toFixed(2),x,top-lane,{a:o.a,w:900,s:z,c});if(d>0&&!nar){const q=g.measureText(v.toFixed(2)).width;T('+38%',x+q+12,top-lane,{w:900,s:z*.5,c:'#ffb45c'})}g.globalAlpha=n;T(a,x,Y(.33),{...o,w:700,s:z2});T(`${k} points${nar?'':' each'}`,x,Y(.33)+(nar?19:26),{...o,s:z2})}}
   g.globalAlpha=1;
   if(ball)K.ball(g,...ball,br,(ball[0]-X(0))/br);
   // the front of the net and the rim hide the ball as it drops through
@@ -198,8 +216,8 @@ cv.onpointerleave=()=>{hot=-1;K.tip(tp);S.redraw()};
 </script>
 
 <section class="st" id="hands"><div class="in">
-  <div class="head"><h2>The three wins for 207 of 281 players</h2>
-  <p>Each ball is a player who took at least ten long twos and ten threes from one step back.</p></div>
+  <div class="head"><h2>The three wins <span style="white-space:nowrap">207–73</span></h2>
+  <p>Every ball is a player with at least ten long twos and ten threes from a step behind the arc. 207 scored more per shot on the three, 73 on the long two, and one finished dead even.</p></div>
   <div class="fig"><canvas class="solid" id="handsc" role="img" aria-label="281 basketballs stacked in columns on a polished gym floor, with a white line between them. 207 are to the right of the line, for players who scored more points per shot on threes from one step back. 73 are to the left, for players who scored more on long twos. One ball sits on the line."></canvas><div class="tp" id="handst" role="status"></div></div>
 </div></section>
 <script>
@@ -217,7 +235,7 @@ function make(w,h,dp){W=w;H=h;dpr=dp;nar=w<620;yf=h-(nar?74:104);const room=yf-(
   // twelve turns of the ball, painted once
   const z=Math.ceil(r*2*dp)+4;balls=[];for(const dark of[0,.34])for(let i=0;i<12;i++){const c=K.sheet(z,z),g=c.getContext('2d');K.ball(g,z/2,z/2,r*dp*.985,i*.5236+.2,dark);balls.push(c)}
   // the back wall takes a little light, the floor is polished maple
-  base=K.sheet(w*dp,h*dp);const g=base.getContext('2d');g.scale(dp,dp);const R=g.createRadialGradient(xl+w*.13,yf,10,xl+w*.13,yf,w*.62);R.addColorStop(0,'rgba(120,66,30,.5)');R.addColorStop(.55,'rgba(60,32,16,.24)');R.addColorStop(1,'rgba(13,9,8,0)');g.fillStyle=R;g.fillRect(0,0,w,yf);
+  base=K.sheet(w*dp,h*dp);const g=base.getContext('2d');g.scale(dp,dp);g.imageSmoothingQuality='high';g.globalAlpha=nar?.42:.5;g.drawImage(K.crowd(w,yf,nar?26:50),0,0,w,yf);g.globalAlpha=1;{const v=g.createLinearGradient(0,0,0,yf);for(const [p,a] of[[0,1],[.16,.25],[.6,.3],[.9,.85],[1,1]])v.addColorStop(p,`rgba(13,9,8,${a})`);g.fillStyle=v;g.fillRect(0,0,w,yf)}const R=g.createRadialGradient(xl+w*.13,yf,10,xl+w*.13,yf,w*.62);R.addColorStop(0,'rgba(120,66,30,.5)');R.addColorStop(.55,'rgba(60,32,16,.24)');R.addColorStop(1,'rgba(13,9,8,0)');g.fillStyle=R;g.fillRect(0,0,w,yf);
   g.drawImage(K.wood(w*dp,(h-yf)*dp,(nar?20:34)*dp,false,.6),0,yf,w,h-yf);const L=g.createLinearGradient(0,yf,0,h);L.addColorStop(0,'rgba(13,9,8,.1)');L.addColorStop(1,'rgba(13,9,8,.96)');g.fillStyle=L;g.fillRect(0,yf,w,h-yf);
   const E=g.createLinearGradient(0,0,w,0);for(const [p,a] of[[0,1],[.12,0],[.88,0],[1,1]])E.addColorStop(p,`rgba(13,9,8,${a})`);g.fillStyle=E;g.fillRect(0,0,w,h)}
 let hot=null,dim=0;
@@ -232,24 +250,24 @@ function draw(g,w,h,t,dt){g.drawImage(base,0,0,w,h);dim=K.near(dim,hot?1:0,dt);c
   for(const q of A){if(q.k)continue;const p=put(q);if(!p)continue;g.fillStyle='rgba(8,3,1,.5)';g.beginPath();g.ellipse(q.x,yf+1,r*.95*K.clamp(1-(q.y-p[0])/200),Math.max(1.5,r*.16),0,0,7);g.fill()}
   for(const q of A){const p=put(q);if(!p)continue;q.up=K.near(q.up,hot===q?1:0,dt,14);g.globalAlpha=1-.55*dim*(1-q.up);g.drawImage(balls[spin(q,p[1])+(q.c<0?12:0)],q.x-z/2,p[0]-z/2,z,z)}g.globalAlpha=1;
   if(hot){g.strokeStyle='#fbf6ee';g.lineWidth=nar?2:3;g.beginPath();g.arc(hot.x,hot.y,r+1,0,7);g.stroke()}
-  const f=K.ease((t-1.8)/.8);g.globalAlpha=f;const s=nar?56:112,p=nar?2:20,y=nar?46:96,c=nar?15:19;T('73',p,y,s,900,'left','#cdbfae');T('207',w-p,y,s,900,'right');T(nar?'more on long twos':'scored more on long twos',p,y+(nar?22:30),c,600,'left','#cdbfae');T(nar?'more on threes':'scored more on threes',w-p,y+(nar?22:30),c,600,'right');
+  const f=K.ease((t-1.8)/.8);g.globalAlpha=f;const p=nar?2:20,c=nar?15:19;/* the score counts the balls that have landed */const lh=nar?42:82,up=v=>String(t>900?A.filter(q=>q.c*v>0).length:A.filter(q=>q.c*v>0&&t-q.t>Math.sqrt(2*(q.y+2*r)/drop)).length);g.globalAlpha=K.ease(t/.5);{const a=up(-1),b=up(1),W=n=>n.length*.74*lh-.2*lh;K.led(g,a,p+W(a)/2+2,nar?4:8,lh);K.led(g,b,w-p-W(b)/2-2,nar?4:8,lh)}T('Long twos',p,lh+(nar?26:40),c+(nar?0:2),700,'left');T('Threes',w-p,lh+(nar?26:40),c+(nar?0:2),700,'right');g.globalAlpha=f;
   // scale on the floor
-  const ty=yf+(nar?32:44);for(const [v,a] of nar?[[-.5,'0.5 less'],[.5,'0.5 more'],[1,'1 more']]:[[-.5,'0.5 less'],[.5,'0.5 more'],[1,'1 more']]){g.fillStyle='rgba(251,246,238,.75)';g.fillRect(X(v)-1,yf+(nar?8:12),2,nar?8:12);T(a,X(v),ty+(nar?3:4),nar?14:17,600)}
-  T('Difference in points per shot',xl+(nar?r*1.6+8:r*1.4+16),h-(nar?14:20),nar?14:16,500,'left','#e4d9ca');T('Same',xl-(nar?r*1.6+8:r*1.4+14),h-(nar?14:20),nar?14:16,600,'right');
+  const ty=yf+(nar?32:44);for(const [v,a] of [[-.5,'+0.5'],[.5,'+0.5'],[1,'+1']]){g.fillStyle='rgba(251,246,238,.75)';g.fillRect(X(v)-1,yf+(nar?8:12),2,nar?8:12);T(a,X(v),ty+(nar?3:4),nar?14:17,600)}
+  T('Extra points per shot',xl+(nar?r*1.6+8:r*1.4+16),h-(nar?14:20),nar?14:16,500,'left','#e4d9ca');T('Even',xl-(nar?r*1.6+8:r*1.4+14),h-(nar?14:20),nar?14:16,600,'right');
   g.globalAlpha=1}
 const css=()=>{const w=cv.parentNode.clientWidth;cv.style.height=(w<620?Math.min(560,Math.max(440,w*1.28)):Math.min(640,Math.max(480,innerHeight*.68)))+'px'};css();addEventListener('resize',css);
 const S=K.stage(cv,make,draw);
-cv.onpointermove=e=>{const c=cv.getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top;let b=null,d=r*1.5;for(const q of A){const z=Math.hypot(q.x-x,q.y-y);if(z<d){d=z;b=q}}hot=b;K.tip(tp,b?b.x:x,b?b.y-r:y,c.width,b&&[b.g?`${b.g>0?'+':'−'}${Math.abs(b.g).toFixed(2)} points per shot`:'The same on both',`Long twos: ${b.l.toFixed(2)} on ${b.a} shots. Threes: ${b.r.toFixed(2)} on ${b.b}.`]);S.redraw()};
+cv.onpointermove=e=>{const c=cv.getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top;let b=null,d=r*1.5;for(const q of A){const z=Math.hypot(q.x-x,q.y-y);if(z<d){d=z;b=q}}hot=b;K.tip(tp,b?b.x:x,b?b.y-r:y,c.width,b&&[b.g?`${Math.abs(b.g).toFixed(2)} more per shot on ${b.g>0?'threes':'long twos'}`:'Dead even',`Long twos: ${b.l.toFixed(2)} points a shot (${b.a} shots). Threes: ${b.r.toFixed(2)} (${b.b} shots).`]);S.redraw()};
 cv.onpointerleave=()=>{hot=null;K.tip(tp);S.redraw()};
 }
 </script>
 
 <section class="st" id="ring"><div class="in two flip">
   <div class="fig"><canvas id="ringc" role="img" aria-label="A circle made of 363 rays of light, one for each team, with a narrow opening at the top for labels. The center, at the hoop, burns gold. A wide violet band marks three-point shots. Between them an unbroken dark ring runs through all 363 teams, where the long twos would be."></canvas><div class="tp" id="ringt" role="status"></div></div>
-  <div><h2>363 teams, one dead zone</h2>
-  <p>The dark ring is the long two. Each ray is one team, with the hoop in the middle. Go clockwise and they shoot more threes.</p>
+  <div><h2>363 teams, <span style="white-space:nowrap">one dead zone</span></h2>
+  <p>Every ray is a team, with the hoop in the middle. The dark ring is the long two, and every team has one. The farther you go clockwise, the more they shoot from behind the arc.</p>
   <select id="rings" class="live" aria-label="Find a team" style="max-width:100%;margin-top:20px"></select>
-  <p id="ringp" class="live" style="min-height:4.5em;margin-top:12px" aria-live="polite">Pick a team, or point at a ray.</p></div>
+  <p id="ringp" class="live" style="min-height:4.5em;margin-top:12px" >Or point at a ray.</p></div>
 </div></section>
 <script>
 {
@@ -261,48 +279,52 @@ for(let b=0;b<NB;b++){let h=0,m=0;for(let q=Math.max(0,b-2);q<=Math.min(NB-1,b+2
 for(let i=0;i<N;i++)for(let b=0;b<NB;b++){den[i*NB+b]=shine(H[i*NB+b]/100/D.t[i][2]/D.a[b]*707416);let h=0,m=0;for(let q=Math.max(0,b-3);q<=Math.min(NB-1,b+3);q++){h+=H[i*NB+q]/100;m+=M[i*NB+q]/100}shr[i*NB+b]=(m+all[b]*60)/(h+60)}
 // running sums around the circle, so each pixel can take the exact average of the rays it covers
 const CD=new Float64Array(NB*(N+1)),CS=new Float64Array(NB*(N+1));for(let b=0;b<NB;b++)for(let i=0;i<N;i++){const o=b*(N+1)+i,d=den[i*NB+b];CD[o+1]=CD[o]+d;CS[o+1]=CS[o]+d*shr[i*NB+b]}
-let base,glow,C,Q,sm,PH,sel=-1,hov=-1,last=-1,dim=0;
+let base,glow,C,Q,sm,PH,sel=-1,hov=-1,last=-1,dim=0,shade=0,tour=!K.CAL&&!K.FIX,now=-1;
+const who=n=>D.t.findIndex(t=>t[0]===n),HOME=who('Northwestern'),TOUR=['Northwestern','Iowa','Texas','South Carolina','UConn','Ohio State','Notre Dame','LSU','Indiana','Michigan','Duke','UCLA','Tennessee','Maryland','Stanford','USC'].map(who).filter(i=>i>=0);
 // the rays leave an opening of 2*PH turns at the top, where the labels go
 const ang=i=>(PH+i/N*(1-2*PH))*TAU-TAU/4;
-function* make(w,h,dp){C=w/2;Q=C*.93;sm=w<520;PH=(sm?21:17)/360;const s=Math.round(w*dp);base=K.sheet(s,s);const g=base.getContext('2d'),im=g.createImageData(s,s),d=im.data,lut=[];for(let i=0;i<=200;i++)lut.push(K.mix(.2+i/200*.45).map(v=>v**2.2));
+function* make(w,h,dp){C=w/2;sm=w<520;Q=C*(sm?.89:.93);PH=(sm?21:17)/360;const s=Math.round(w*dp);base=K.sheet(s,s);const g=base.getContext('2d'),im=g.createImageData(s,s),d=im.data,lut=[];for(let i=0;i<=200;i++)lut.push(K.mix(.2+i/200*.45).map(v=>v**2.2));
   const c=s/2,q=Q*dp,Ne=N/(1-2*PH);let sd=7;for(let y=0;y<s;y++){if(!(y%3))yield;for(let x=0;x<s;x++){const dx=x+.5-c,dy=y+.5-c,rp=Math.hypot(dx,dy),r=rp/q*RM;if(r>=RM+.6)continue;let a=Math.atan2(dx,-dy)/TAU;if(a<0)a+=1;const f=(a-PH)*Ne,wd=Math.max(.12,Ne/(TAU*Math.max(rp,.5))*1.15);let p0=f-wd/2,p1=f+wd/2;if(p1<=0||p0>=N)continue;p0=Math.max(0,p0);p1=Math.min(N-1e-6,p1);
     const v=Math.min(NB-1.001,Math.max(0,r*2-.5)),b=v|0,z=v-b,i0=p0|0,i1=p1|0,u0=p0-i0,u1=p1-i1;let l=0,m=0;
     for(let j=0;j<2;j++){const o=(b+j)*(N+1),W=j?z:1-z;l+=W*(CD[o+i1]+u1*(CD[o+i1+1]-CD[o+i1])-CD[o+i0]-u0*(CD[o+i0+1]-CD[o+i0]));m+=W*(CS[o+i1]+u1*(CS[o+i1+1]-CS[o+i1])-CS[o+i0]-u0*(CS[o+i0+1]-CS[o+i0]))}
     const sh=l>1e-9?m/l:.3;l=l/wd*4.5;const px=1.15/wd,e=px>2.5?Math.min(1,(px-2.5)/3):0,t=f-Math.floor(f)-.5;l*=1-e*.72*Math.pow(Math.abs(t)*2,2.4);l*=Math.min(1,Math.max(0,(RM+.5-r)/1.8));l=2.3*Math.tanh(l/2.3);sd=(sd*16807)%2147483647;l*=.93+.14*sd/2147483647;
     const p=lut[Math.max(0,Math.min(200,(sh-.2)/.45*200|0))],o=(y*s+x)*4;for(let j=0;j<3;j++)d[o+j]=K.tone(p[j]*l);d[o+3]=255}}
   g.putImageData(im,0,0);K.bloom(base,[[4,.12],[16,.16]]);glow=K.sheet(s/2,s/2)}
-function draw(g,w,h,t,dt){const go=K.ease(t/2.6),k=hov>=0?hov:sel,live=!K.CAL&&!K.FIX;dim=K.near(dim,k>=0?1:0,dt);if(k>=0)last=k;
+function draw(g,w,h,t,dt){const go=K.ease(t/2.6),live=!K.CAL&&!K.FIX,c=(t-5)/3.2,auto=tour&&c>0&&c%1<.86?TOUR[Math.floor(c)%TOUR.length]:-1,k=hov>=0?hov:sel>=0?sel:auto;dim=K.near(dim,k>=0?1:0,dt);shade=K.near(shade,k<0?0:k===auto?.5:1,dt);if(k>=0)last=k;if(tour&&auto>=0&&auto!==now){now=auto;say(auto)}
   // the light leaves the hoop and runs outward
   g.drawImage(base,0,0,w,h);if(go<1){const e=go*Q*1.25,a=g.createRadialGradient(C,C,Math.max(0,e-Q*.25),C,C,Math.max(1,e));a.addColorStop(0,'#000');a.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=a;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}
   // then a soft light passes slowly around the circle
   if(live&&go>=1&&g.createConicGradient){const o=glow.getContext('2d'),s=glow.width,a=(t-2.6)*.24-1.2,q=o.createConicGradient(a,s/2,s/2),f=Math.min(1,(t-2.6)/2)*(1-dim);if(f>0){q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.03,'rgba(0,0,0,.0)');q.addColorStop(.82,'rgba(0,0,0,0)');q.addColorStop(.985,'rgba(0,0,0,1)');q.addColorStop(1,'rgba(0,0,0,0)');o.globalCompositeOperation='copy';o.drawImage(base,0,0,s,s);o.globalCompositeOperation='destination-in';o.fillStyle=q;o.fillRect(0,0,s,s);g.globalCompositeOperation='lighter';g.globalAlpha=.55*f;g.drawImage(glow,0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
-  if(dim>0){const a=g.createRadialGradient(C,C,Q*.12,C,C,Q*.4);a.addColorStop(0,'rgba(0,0,0,0)');a.addColorStop(1,`rgba(0,0,0,${.72*dim})`);g.fillStyle=a;g.fillRect(0,0,w,h)}
+  if(dim>0){const a=g.createRadialGradient(C,C,Q*.12,C,C,Q*.4);a.addColorStop(0,'rgba(0,0,0,0)');a.addColorStop(1,`rgba(0,0,0,${.72*shade})`);g.fillStyle=a;g.fillRect(0,0,w,h)}
   // the painted line and the rim, at the scale of the rays
   const f=K.ease((t-2)/1.1);g.strokeStyle='#fbf6ee';g.globalAlpha=f*(.75-.3*dim);g.lineWidth=sm?1.25:2;g.beginPath();g.arc(C,C,R/RM*Q,ang(0),ang(N*f));g.stroke();g.globalAlpha=1;g.strokeStyle='#ff7a2e';g.lineWidth=sm?2:3;g.beginPath();g.arc(C,C,Math.max(4,.75/RM*Q),0,TAU);g.stroke();
   if(dim>0&&last>=0){const m=ang(last+.5),s=8*TAU/2/N;g.save();g.globalAlpha=dim;g.beginPath();g.arc(C,C,Q,m-s,m+s);g.arc(C,C,2.5/RM*Q,m+s,m-s,true);g.closePath();g.clip();g.fillStyle='#000';g.fillRect(0,0,w,h);g.translate(C,C);
     // the chosen ray, drawn wider
     for(let j=10;j<2*NB-6;j++){const b=j/2,i=b|0,z=b-i,at=(A,n)=>A[last*NB+n]*(1-z)+A[last*NB+n+1]*z,l=Math.min(1,Math.pow((at(den,i-1)+2*at(den,i)+at(den,i+1))/4,.62)*3.4)*K.clamp((RM-b/2)/3);g.fillStyle=K.css(at(shr,i),l);g.beginPath();g.arc(0,0,(b+.54)/2/RM*Q,m-.05,m+.05);g.arc(0,0,b/2/RM*Q,m+.05,m-.05,true);g.fill()}
     g.strokeStyle='#fbf6ee';g.lineWidth=sm?1.25:2;g.beginPath();g.arc(0,0,R/RM*Q,m-s,m+s);g.stroke();g.restore()}
+  // team names stand at the end of their ray
+  const tag=(i,al,c)=>{if(al<=.01)return;const a=ang(i+.5),low=Math.sin(a)>0,R1=Q*(sm?1.01:1.015);g.save();g.globalAlpha=al;g.translate(C+Math.cos(a)*R1,C+Math.sin(a)*R1);g.rotate(a+(low?-1:1)*TAU/4);g.font=`700 ${sm?13:16}px Barlow,sans-serif`;g.textAlign='center';g.fillStyle=c;g.strokeStyle='#0d0908';g.lineWidth=4;g.lineJoin='round';const y=low?(sm?9:12):0;g.strokeText(D.t[i][0],0,y);g.fillText(D.t[i][0],0,y);g.restore()};
+  if(HOME>=0)tag(HOME,K.ease((t-2.4)/1)*(last===HOME?1:1-dim),'#fbf6ee');if(last>=0&&last!==HOME)tag(last,dim,'#fbf6ee');
   // the names of the rings, in the opening
   const n=K.ease((t-2.4)/1);g.globalAlpha=n;const T=(s,x,y,z,b,c,a='center')=>{g.font=`${b} ${z}px Barlow,sans-serif`;g.textAlign=a;g.fillStyle=c;g.fillText(s,x,y)},ry=r=>C-r/RM*Q+(sm?4:6);
   T('Threes',C,ry(sm?25.6:25.4),sm?13:17,700,'#fbf6ee');if(!sm)T('Three-point line',C,ry(R),15,500,'#c9bcab');T('Long twos',C,ry(sm?20:19.3),sm?13:17,700,'#fbf6ee');
   const ex=Q*Math.sin(PH*TAU);T('Fewest threes',C+ex-(sm?8:4),C-Q*(sm?.985:.965),sm?14:15,500,'#c9bcab','left');T('Most threes',C-ex+(sm?8:4),C-Q*(sm?.985:.965),sm?14:15,500,'#c9bcab','right');g.globalAlpha=1}
-const say=k=>{const p=$('ringp');if(k<0){p.textContent='Pick a team, or point at a ray.';return}const [n,,s,a,b]=D.t[k];p.replaceChildren(Object.assign(document.createElement('b'),{textContent:n}),`: ${a} long two${a===1?'':'s'}, ${K.fmt(b)} threes from one step back.`)};
+const say=k=>{const p=$('ringp');if(k<0){p.textContent='Or point at a ray.';return}const [n,,s,a,b]=D.t[k];p.replaceChildren(Object.assign(document.createElement('b'),{textContent:n}),` put up ${a} long two${a===1?'':'s'} and ${K.fmt(b)} threes from a step behind the arc.`)};
 const css=()=>{const w=Math.min(cv.parentNode.clientWidth,Math.max(340,innerHeight*.84));cv.style.width=w+'px';cv.style.height=w+'px';cv.style.margin='auto'};css();addEventListener('resize',css);
 const S=K.stage(cv,make,draw);
 const by=D.t.map((t,i)=>[t[0],i]).sort((a,b)=>a[0].localeCompare(b[0]));$('rings').append(new Option('Find a team',-1),...by.map(([n,i])=>new Option(n,i)));
-$('rings').onchange=e=>{sel=+e.target.value;say(sel);S.redraw()};
+$('rings').onchange=e=>{tour=false;$('ringp').setAttribute('aria-live','polite');sel=+e.target.value;say(sel);S.redraw()};
 const at=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left-C,y=e.clientY-r.top-C,d=Math.hypot(x,y);if(d>Q*1.02||d<Q*.12)return-1;let a=Math.atan2(x,-y)/TAU;if(a<0)a+=1;const i=Math.floor((a-PH)/(1-2*PH)*N);return i<0||i>=N?-1:i};
-cv.onpointermove=e=>{hov=at(e);const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,top=y<C*.8&&Math.abs(x-C)<C*.8;/* keep the box off the labels at the top */K.tip($('ringt'),x+cv.offsetLeft+(top?Math.sign(x-C)*C*.42:0),y+(top?104:0),cv.parentNode.clientWidth,hov>=0&&[D.t[hov][0],`${D.t[hov][3]} long two${D.t[hov][3]===1?'':'s'}, ${K.fmt(D.t[hov][4])} threes from one step back`]);S.redraw()};
-cv.onclick=e=>{const k=at(e);if(k>=0){sel=k;$('rings').value=k;say(k);S.redraw()}};
+cv.onpointermove=e=>{hov=at(e);if(tour&&hov>=0){tour=false;say(sel)}const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,top=y<C*.8&&Math.abs(x-C)<C*.8;/* keep the box off the labels at the top */K.tip($('ringt'),x+cv.offsetLeft+(top?Math.sign(x-C)*C*.42:0),y+(top?104:0),cv.parentNode.clientWidth,hov>=0&&[D.t[hov][0],`${D.t[hov][3]} long two${D.t[hov][3]===1?'':'s'}, ${K.fmt(D.t[hov][4])} threes from a step behind the arc`]);S.redraw()};
+cv.onclick=e=>{const k=at(e);if(k>=0){tour=false;sel=k;$('rings').value=k;say(k);S.redraw()}};
 cv.onpointerleave=()=>{hov=-1;K.tip($('ringt'));S.redraw()};
 }
 </script>
 
 <section class="st" id="last"><div class="in">
   <div class="head"><h2>Heaves at the buzzer</h2>
-  <p>Each floor shows 9,161 shots. Gold is a make, violet is a miss. The lines are heaves from 35 feet or more: 360 in the last second, none on the other floor.</p></div>
-  <div class="fig"><canvas class="solid" id="lastc" role="img" aria-label="Two full basketball courts seen from above, with the hoop on the left. With more than a minute left, shots sit at the hoop and behind the three-point line, and 41 percent go in. With a second or less, they spread over the floor and past half court, 28 percent go in, and long lines of light run from far away to the hoop."></canvas></div>
+  <p>Same number of shots on both floors, 9,161. With time on the clock, teams wait for a good one. With a second left they let it fly: 360 heaves from 35 feet and beyond. Gold went in, violet missed.</p></div>
+  <div class="fig"><canvas class="solid" id="lastc" role="img" aria-label="Two full basketball courts seen from above, with the hoop on the left. With more than a minute left, shots sit at the hoop and behind the three-point line, and 41 percent go in. With a second or less, they spread over the floor and past half court, 28 percent go in, and long lines of light run from far away to the hoop. One of them is a half-court shot by Wisconsin against Iowa on March 1. The clock above reads zero and the court has a red light around it."></canvas></div>
 </div></section>
 <script>
 {
@@ -311,13 +333,17 @@ const D={"calm":{"z":"shG0EVgRGgEYAUomSwFNAX0ByTACJEUm2wROAq4R4gKiJRomFwLOI9cC5h
 const set=o=>{const far=new Map(o.far_y);return[...K.u16(o.z)].map((v,i)=>{const c=v&4095;return[K.clamp(c%51-25+rnd()+rnd()-1,-24.6,24.6),Math.max(-4.9,(far.get(i)??(c/51|0)-5)+rnd()+rnd()-1),v>>12&1]})};
 const long=o=>[...K.u16(o.z)].map(v=>[(v&4095)%51-25,((v&4095)/51|0)-5,v>>12&1]).filter(([x,y])=>Math.hypot(x,y)>=35&&y<70).sort((a,b)=>Math.hypot(b[0],b[1])-Math.hypot(a[0],a[1]));
 const G=[{p:set(D.calm),q:long(D.calm),a:'More than a minute left',s:'41% shooting'},{p:set(D.late),q:long(D.late),a:'A second or less',s:'28% shooting'}];
-let U,O,nar,dp,done,rain,floor,rays,put=0,HD;
+let U,O,nar,dp,done,rain,floor,rays,lamp,put=0,HD;
 const to=(j,x,y)=>[O[j][0]+(y+5.25)*U,O[j][1]+(x+25)*U];
-function line(g,j,[x,y,m],u){const a=to(j,x,y),b=to(j,0,0),e=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],c=m?'255,178,84':'142,116,250',z=g.createLinearGradient(...a,...b),A=m?.9:.36;z.addColorStop(0,`rgba(${c},${A})`);z.addColorStop(.5,`rgba(${c},${A*.62})`);z.addColorStop(.86,`rgba(${c},${A*.16})`);z.addColorStop(1,`rgba(${c},0)`);g.strokeStyle=z;g.lineWidth=m?(nar?1:1.5):(nar?.7:1);g.beginPath();g.moveTo(...a);g.lineTo(...e);g.stroke()}
-function* make(w,h,d){dp=d;nar=w<620;HD=nar?58:84;const gap=nar?26:Math.min(40,w*.035);U=nar?w/94.4:(w-gap)/2/94.4;O=nar?[[.2*U,HD],[.2*U,HD*2+50*U+gap]]:[[.2*U,HD],[w/2+gap/2,HD]];put=0;rain=K.sheet(w*d,h*d);floor=K.sheet(w*d,h*d);const f=floor.getContext('2d');f.scale(d,d);
+// a heave flies in an arc; its height is drawn, not measured
+const fly=(j,x,y)=>{const a=to(j,x,y),b=to(j,0,0),c=[(a[0]+b[0])/2,(a[1]+b[1])/2-.27*Math.hypot(b[0]-a[0],b[1]-a[1])],l=(p,q,u)=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];return{a,b,c,mid:u=>l(a,c,u),at:u=>l(l(a,c,u),l(c,b,u),u),floor:u=>l(a,b,u)}};
+function line(g,j,[x,y,m],u){const f=fly(j,x,y),a=f.a,b=f.b,e=f.at(u),q=f.mid(u),c=m?'255,178,84':'142,116,250',z=g.createLinearGradient(...a,...b),A=m?.8:.38;z.addColorStop(0,`rgba(${c},${A})`);z.addColorStop(.5,`rgba(${c},${A*.62})`);z.addColorStop(.86,`rgba(${c},${A*.16})`);z.addColorStop(1,`rgba(${c},0)`);g.strokeStyle=z;g.lineWidth=m?(nar?1:1.5):(nar?.7:1);g.beginPath();g.moveTo(...a);g.quadraticCurveTo(...q,...e);g.stroke()}
+const STAR=[3,53,1];// Wisconsin against Iowa, March 1, end of the first quarter
+function* make(w,h,d){dp=d;nar=w<620;HD=nar?58:84;const gap=nar?26:Math.min(40,w*.035);U=nar?(w-12)/94.4:(w-gap-20)/2/94.4;O=nar?[[6,HD],[6,HD*2+50*U+gap]]:[[.2*U,HD],[w/2+gap/2,HD]];put=0;rain=K.sheet(w*d,h*d);floor=K.sheet(w*d,h*d);const f=floor.getContext('2d');f.scale(d,d);
   const wd=K.wood(94*U*d,50*U*d,U*d*2.1,false,.4);G.forEach((q,j)=>{const [x,y]=O[j];f.drawImage(wd,x,y,94*U,50*U);const s=f.createRadialGradient(x+(j?30:14)*U,y+25*U,4*U,x+(j?30:14)*U,y+25*U,(j?84:70)*U);s.addColorStop(0,'rgba(13,9,8,0)');s.addColorStop(1,'rgba(13,9,8,.72)');f.fillStyle=s;f.fillRect(x,y,94*U,50*U);f.strokeStyle='rgba(246,239,226,.8)';K.court(f,(a,b)=>to(j,a,b),U,{w:nar?.24:.2})});yield;
   const L=K.light(w*d,h*d),r=Math.max(.85,U*.2*d),k=1/(6.2832*r*r)*(U*d)**2;for(let j=0;j<2;j++)for(let i=0;i<G[j].p.length;i++){if(!(i%300))yield;const [x,y,m]=G[j].p[i],[a,b]=to(j,x,y);L.dot(a*d,b*d,m,r,k)}
   done=yield*L.paint(n=>.82*Math.pow(Math.log(1+n/2.2)/Math.log(1+120/2.2),1.25),[1,.5,.12],[.27,.16,1]);K.bloom(done,[[4,.05],[16,.08]]);
+  yield;lamp=K.sheet(w*d,h*d);{const g=lamp.getContext('2d');g.scale(d,d);g.strokeStyle='#ff3b1f';g.lineWidth=nar?2.5:4;g.shadowColor='#ff3b1f';for(const b of nar?[14,5]:[30,10]){g.shadowBlur=b*d;g.strokeRect(O[1][0]-2,O[1][1]-2,94*U+4,50*U+4)}}
   yield;rays=K.sheet(w*d,h*d);const y=rays.getContext('2d');y.scale(d,d);G.forEach((q,j)=>{for(const m of[0,1])for(const s of q.q)if(s[2]===m)line(y,j,s,1)})}
 function draw(g,w,h,t){const live=!K.CAL&&!K.FIX;g.fillStyle=K.BG;g.fillRect(0,0,w,h);g.drawImage(floor,0,0,w,h);const T=(s,x,y,z,b,c)=>{g.font=`${b} ${z}px Barlow,sans-serif`;g.textAlign='left';g.fillStyle=c;g.fillText(s,x,y)};
   // the shots land one by one
@@ -327,20 +353,24 @@ function draw(g,w,h,t){const live=!K.CAL&&!K.FIX;g.fillStyle=K.BG;g.fillRect(0,0
   // then the long ones fly in, the farthest first
   g.globalCompositeOperation='source-over';const q=G[1].q,e=(t-2.6)/3.4;if(e>=1)g.drawImage(rays,0,0,w,h);else if(e>0)for(const m of[0,1])q.forEach((s,i)=>{const u=K.ease((e-i/q.length*.62)/.38);if(s[2]===m&&u>0)line(g,1,s,u)});
   // and keep flying, one after another
-  if(live&&t>6){const m=nar?4:7,P=2.6;for(let i=0;i<m;i++){const z=(t-6)/P+i/m,c=Math.floor(z),u=z-c;if(z<1&&t<6+P*(1-i/m))continue;const s=q[(c*37+i*101)%q.length],a=to(1,s[0],s[1]),b=to(1,0,0),v=K.clamp(u/.82);if(u<.82){const x=a[0]+(b[0]-a[0])*v,y=a[1]+(b[1]-a[1])*v,hgt=Math.sin(v*3.1416),r=(nar?2.6:4.2)*(1+.75*hgt);g.globalAlpha=K.clamp(u*9);g.strokeStyle=s[2]?'rgba(255,196,120,.95)':'rgba(170,146,255,.8)';g.lineWidth=nar?1.4:2;g.beginPath();g.moveTo(...a);g.lineTo(x,y);g.stroke();K.ball(g,x,y,r,v*14);g.globalAlpha=1}
-      else{const k=1-(u-.82)/.18;g.strokeStyle=s[2]?`rgba(255,196,120,${.95*k})`:`rgba(170,146,255,${.5*k})`;g.lineWidth=nar?1.4:2;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();if(s[2]){g.beginPath();g.arc(...b,(nar?5:9)+(1-k)*(nar?14:30),0,7);g.stroke()}}}}
-  const sec=live&&t<2.4?Math.max(1,5-Math.floor(t/.6)):1,lh=nar?36:56,lw=lh*2.335;
+  if(live&&t>6){const m=nar?4:7,P=2.6;for(let i=0;i<m;i++){const z=(t-6)/P+i/m,c=Math.floor(z),u=z-c;if(z<1&&t<6+P*(1-i/m))continue;const s=q[(c*37+i*101)%q.length],F=fly(1,s[0],s[1]),a=F.a,b=F.b,v=K.clamp(u/.82);if(u<.82){const [x,y]=F.at(v),sh=F.floor(v),hgt=Math.sin(v*3.1416),r=(nar?2.6:4.2)*(1+.75*hgt);g.globalAlpha=K.clamp(u*9);g.strokeStyle=s[2]?'rgba(255,196,120,.95)':'rgba(170,146,255,.8)';g.lineWidth=nar?1.4:2;g.beginPath();g.moveTo(...a);g.quadraticCurveTo(...F.mid(v),x,y);g.stroke();g.fillStyle='rgba(4,1,0,.5)';g.beginPath();g.ellipse(...sh,r,r*.55,0,0,7);g.fill();K.ball(g,x,y,r,v*14);g.globalAlpha=1}
+      else{const k=1-(u-.82)/.18;g.strokeStyle=s[2]?`rgba(255,196,120,${.95*k})`:`rgba(170,146,255,${.5*k})`;g.lineWidth=nar?1.4:2;g.beginPath();g.moveTo(...a);g.quadraticCurveTo(...F.c,...b);g.stroke();if(s[2]){g.beginPath();g.arc(...b,(nar?5:9)+(1-k)*(nar?14:30),0,7);g.stroke()}}}}
+  // one of them has a name
+  const nm=K.ease((t-6)/.8);if(nm>0){const [x,y]=to(1,STAR[0],STAR[1]),z=nar?14:17;g.save();g.globalAlpha=nm;const F=fly(1,...STAR);for(const [c,l] of[['rgba(255,170,80,.16)',nar?8:13],['rgba(255,180,92,.3)',nar?4.5:7],['#ffd9a0',nar?2:3]]){g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.moveTo(...F.a);g.quadraticCurveTo(...F.c,...F.b);g.stroke()}K.ball(g,x,y,nar?4.5:8,.6);g.lineJoin='round';g.strokeStyle='rgba(20,11,6,.9)';g.lineWidth=5;g.font=`700 ${z}px Barlow,sans-serif`;const all='Wisconsin vs. Iowa, March 1',tight=x+15+g.measureText(all).width>O[1][0]+94*U-6;for(const [s,b,c,o] of[[tight?'Wisconsin vs. Iowa':all,700,'#fbf6ee',-2],[tight?'from half court':'good from half court',500,'#e4d9ca',z]]){g.font=`${b} ${z}px Barlow,sans-serif`;g.textAlign='left';g.strokeText(s,x+(nar?9:15),y+o);g.fillStyle=c;g.fillText(s,x+(nar?9:15),y+o)}g.restore()}
+  // the red light around the glass comes on when time is up
+  const red=K.ease((t-2.2)/.35)*(live?.82+.18*Math.cos(Math.max(0,t-2.2)*2.2):1);if(red>0){g.globalAlpha=red;g.drawImage(lamp,0,0,w,h);g.globalAlpha=1}
+  const sec=live?Math.max(0,5-Math.floor(t/.44)):0,lh=nar?36:56,lw=lh*2.335;
   G.forEach((o,j)=>{const x=O[j][0],y=O[j][1]-HD+(nar?4:6);K.led(g,j?'0:0'+sec:'1:00',x+lw/2+2,y,lh);T(o.a,x+lw+(nar?16:24),y+lh/2-(nar?3:5),nar?16:20,700,'#fbf6ee');T(o.s,x+lw+(nar?16:24),y+lh/2+(nar?16:21),nar?16:20,500,'#c9bcab')})}
-const css=()=>{const w=cv.parentNode.clientWidth,n=w<620;cv.style.height=Math.ceil(n?w/94.4*100.4+58*2+26:(w-Math.min(40,w*.035))/2/94.4*50.4+84)+'px'};css();addEventListener('resize',css);
+const css=()=>{const w=cv.parentNode.clientWidth,n=w<620;cv.style.height=Math.ceil(n?w/94.4*100.4+58*2+26:(w-Math.min(40,w*.035))/2/94.4*50.4+94)+'px'};css();addEventListener('resize',css);
 K.stage(cv,make,draw);
 }
 </script>
 
 <section class="st" id="nu"><div class="in two">
   <div><h2>Northwestern shot 50% from the dead&nbsp;zone</h2>
-  <p>The dead zone is where long twos come from, just inside the three-point line. With only 46 of them, some of this may be luck.</p>
-  <p style="margin-top:12px">Bright balls are makes, dark ones are misses. The small dots are their other shots. <span class="live">Point at a ball to see the game.</span></p></div>
-  <div class="fig"><canvas class="solid" id="nuc" role="img" aria-label="Half of a basketball court from above, with the hoop at the bottom and the area in front of it painted purple. Small dots show all of Northwestern's shots. Along the inside of the three-point line lie 46 basketballs. 23 are bright, for shots that went in, each with a gold line to the hoop. 23 are dark, for misses. Above the court a scoreboard reads 46 shots and 23 made, and says that all teams made 34 percent."></canvas><div class="tp" id="nut" role="status"></div></div>
+  <p>Everyone else hits about one in three from just inside the arc. The Wildcats went 23 for 46. It’s a small sample, so some of it could be luck.</p>
+  <p style="margin-top:12px">Bright balls went in, dark ones didn’t. The small dots are the rest of their shots. <span class="live">Point at a ball to see the game.</span></p></div>
+  <div class="fig"><canvas class="solid" id="nuc" role="img" aria-label="Half of a basketball court from above, with the hoop at the bottom and the area in front of it painted purple. Small dots show all of Northwestern's shots. Along the inside of the three-point line lie 46 basketballs. 23 are bright, for shots that went in, each with a gold line to the hoop. 23 are dark, for misses. Above the court a scoreboard reads Northwestern 50 percent, everyone else 34 percent."></canvas><div class="tp" id="nut" role="status"></div></div>
 </div></section>
 <script>
 {
@@ -384,7 +414,7 @@ function draw(g,w,h,t,dt){const live=!K.CAL&&!K.FIX;g.fillStyle=K.BG;g.fillRect(
   for(const [q,s] of fly){const p=to(q.a,q.b),u=Math.min(1,s/.8),x=p[0]+(hoop[0]-p[0])*u,y=p[1]+(hoop[1]-p[1])*u;if(s<.8){g.globalAlpha=K.clamp(s*10);K.ball(g,x,y,r*(.8+.75*Math.sin(u*3.1416)),s*9)}else if(!q.m){const e=(s-.8)/.2,o=q.x>0?-1:1;g.globalAlpha=1-e;K.ball(g,hoop[0]+o*e*2.2*U,hoop[1]-Math.sin(e*2.4)*1.6*U,r*.8,9+s*6)}g.globalAlpha=1}
   // scoreboard
   const lh=nar?34:w<760?44:56,lw=lh*1.28,fs=nar?14:w<760?17:20,T=(s,x,y,b,c)=>{g.font=`${b} ${fs}px Barlow,sans-serif`;g.textAlign='left';g.fillStyle=c;g.fillText(s,x,y)},done=t>END;
-  for(const [x,n,a,b] of[[7,shot,'long twos',`in ${D.games.length} games`],[w/2+(nar?6:10),made,`made, or ${Math.round(100*GOT/N)}%`,`All teams: ${Math.round(100*D.all[1]/D.all[0])}%`]]){K.led(g,String(n).padStart(2,'0'),x+lw/2,nar?4:6,lh);const tx=x+lw+(nar?11:20),m=(nar?4:6)+lh/2;T(done||x<10?a:'made',tx,m-(nar?3:5),700,'#fbf6ee');T(b,tx,m+fs*.92,500,'#c9bcab')}}
+  const oth=[D.all[0]-N,D.all[1]-GOT];for(const [x,n,a,b] of[[7,shot<4?0:Math.round(100*made/shot),'Northwestern',`${made} of ${shot}${nar?'':' long twos'}`],[w/2+(nar?6:10),Math.round(100*oth[1]/oth[0]),'Everyone else',`${K.fmt(oth[1])} of ${K.fmt(oth[0])}`]]){K.led(g,String(n).padStart(2,'0'),x+lw/2,nar?4:6,lh);g.font=`700 ${lh*.56}px Barlow,sans-serif`;g.fillStyle='#ff4a2b';g.textAlign='left';g.fillText('%',x+lw+lh*.1,(nar?4:6)+lh*.99);const tx=x+lw+lh*.62+(nar?8:16),m=(nar?4:6)+lh/2;T(a,tx,m-(nar?3:5),700,'#fbf6ee');T(b,tx,m+fs*.92,500,'#c9bcab')}}
 const css=()=>{const w=cv.parentNode.clientWidth;cv.style.height=Math.ceil(w/50.4*(TOP+LOW)+(w<560?58:w<760?70:84))+'px'};css();addEventListener('resize',css);
 const S=K.stage(cv,make,draw);
 cv.onpointermove=e=>{if(!to||!balls)return;const c=cv.getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top;let b=null,l=Math.max(16,r*1.7);for(const q of A){const p=to(q.a,q.b),v=Math.hypot(p[0]-x,p[1]-y);if(v<l){l=v;b=q}}hot=b;if(b){const p=to(b.a,b.b);K.tip(tp,p[0],p[1]-r,c.width,[b.m?'Made it':'Missed it',`${b.g[2]==='at'?'At':'vs.'} ${b.g[1]}, ${new Date(b.g[0]+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric'})}`])}else K.tip(tp);S.redraw()};
@@ -394,7 +424,7 @@ cv.onpointerleave=()=>{hot=null;K.tip(tp);S.redraw()};
 
 <section class="st" style="padding-top:0"><div class="in">
 <details id="sure"><summary>How sure is the 38%?</summary>
-  <p>The three beats the long two in every row below, by the least in the corners. For players who took both shots, the gain is 26%. The lines show the 95% range.</p>
+  <p>The three wins every row, and it’s closest in the corners. Players who took both shots scored 26% more per shot on the three. The lines show the 95% range.</p>
   <div id="surep" style="margin:18px 0 26px"></div></details>
 <script>
 {
@@ -406,12 +436,12 @@ document.getElementById('surep').innerHTML='<style>.sr{display:grid;grid-templat
 
 <details><summary>Data and method</summary>
   <p>Data: the NCAA women’s basketball files supplied for the 2027 championship (SportsDataverse, from ESPN). All 707,416 field goal attempts from 6,011 games, November 3, 2025 to April 5, 2026. No free throws.</p>
-  <p>A long two here is a shot from the last three feet inside the three-point line: 12,983 of them, 34.1% made, 0.68 points per shot. “One step back” is the first three feet behind the line: 149,536 threes, 31.4% made, 0.94 points per shot. Players chose these shots, and the data doesn’t say where the defender was, so it can’t prove that stepping back would help any one player.</p>
+  <p>A long two here is a shot from the last three feet inside the three-point line: 12,983 of them, 34.1% made, 0.68 points per shot. “A step behind the arc” is the first three feet outside the line: 149,536 threes, 31.4% made, 0.94 points per shot. Players chose these shots, and the data doesn’t say where the defender was, so it can’t prove that stepping back would help any one player.</p>
   <p>Shot spots are recorded to the nearest foot. Each dot is moved at random by up to a foot so they don’t stack, and both ends of the floor are drawn at one hoop. Brightness is not even: the area around the hoop has about 60 times as many shots per square foot as the long-two ring. Color comes from the shots nearby. The balls and trails are real shots from their real spots, but their height and speed are drawn. So are the reflections on the floor.</p>
-  <p>Stands: the announced crowds add up to 10,482,632 people at 5,750 games (the other 261 games list none). Someone who went to two games counts twice. One fan in the stands is 10,000 people, and the seats fill up as the season goes on. When you pick a team, one fan is 10 people at its average home game. Where the fans sit and what they wear is drawn.</p>
+  <p>Stands: the announced crowds add up to 10,482,632 people at 5,750 games (the other 261 games list none). Someone who went to two games counts twice. One fan in the stands is 10,000 people, and the seats fill up as the season goes on. When you pick a team, one fan is 10 people at its average home game. Where the fans sit and what they wear is drawn. The fans behind the smaller figures are only there for the mood.</p>
   <p>Boards: each one covers one foot, counted from the three-point line. Point at a board to see its number of shots and the 95% range. The dotted steps show the same threes counted as two points.</p>
-  <p>Players: the chart shows the 281 with ten or more long twos and ten or more threes from one step back. Ten is few, so one ball alone says little. The balls are stacked in even steps, so a ball can sit a little off its exact value. Teams: all 363 with at least 600 shots, in order of how many of their shots are threes. Last second: every shot with 0 or 1 second on the quarter clock, next to a random 9,161 of the 626,590 taken with more than a minute left. For each long two there were 11 threes from one step back with time left, and 7 in the last second. Overtime is left out. Eight of the 18,322 spots are beside the far hoop, most likely entered at the wrong end, so they get a dot but no line.</p>
-  <p>Northwestern: 46 long twos, 23 made (1.00 points per shot), and 322 threes from one step back, 103 made (0.96 points per shot). With 46 shots, the 95% range for the 50% is 36% to 64%. Twelve of the 363 teams shot better on long twos. The balls are moved apart by up to three feet so they don’t cover each other, but none leaves the long-two ring.</p>
+  <p>Players: the chart shows the 281 with ten or more long twos and ten or more threes from a step behind the arc. Ten is few, so one ball alone says little. The balls are stacked in even steps, so a ball can sit a little off its exact value. Teams: all 363 with at least 600 shots, in order of how many of their shots are threes. Last second: every shot with 0 or 1 second on the quarter clock, next to a random 9,161 of the 626,590 taken with more than a minute left. For each long two there were 11 threes from a step behind the arc with time left, and 7 in the last second. Overtime is left out. Of the 360 heaves from 35 feet and beyond, the source marks 65 as makes. That rate doesn’t drop from 28 to 60 feet, so many missed heaves were probably never written down. Don’t read it as a real shooting percentage. The half-court shot by Wisconsin is also in the <a href="https://uwbadgers.com/news/2026/3/1/womens-basketball-badgers-drop-regular-season-finale-to-no-9-iowa" style="color:inherit">team’s own game report</a>. Eight of the 18,322 spots are beside the far hoop, most likely entered at the wrong end, so they get a dot but no line.</p>
+  <p>Northwestern: 46 long twos, 23 made (1.00 points per shot), and 322 threes from a step behind the arc, 103 made (0.96 points per shot). With 46 shots, the 95% range for the 50% is 36% to 64%. Twelve of the 363 teams shot better on long twos. The balls are moved apart by up to three feet so they don’t cover each other, but none leaves the long-two ring.</p>
   <p>Court lines follow the NCAA rule: 22 feet 1¾ inches to the three-point line, 21 feet 7⅞ inches in the corners.</p>
 </details></div></section>
 <script>
@@ -608,8 +638,8 @@ const SUM=[];{let s=0,j=0;for(let d=0;d<200;d++){if(FANS.day[j]&&FANS.day[j][0]=
 const tally=()=>{cells=new Uint32Array(4096*2);for(let i=0;i<N;i++)if(sel<0||TM[i]===sel)cells[(V[i]&4095)*2+(V[i]>>12&1)]++};
 function choose(k,ms){sel=k;$('team').value=k;$('top').firstChild.textContent=k<0?'The long two is dead':`${D.t[k][0]} took ${FANS.home[k][2]} long two${FANS.home[k][2]===1?'':'s'}`;list=null;if(k>=0){list=[];for(let i=0;i<N;i++)if(TM[i]===k)list.push(i)}L=list?list.length:N;const P=new Float32Array(L*3);for(let j=0;j<L;j++){const i=list?list[j]:j;P[j*3]=X[i];P[j*3+1]=Y[i];P[j*3+2]=M[i]}
   C.load(P,k>=0);C.calm();if(FIX)for(let j=0;j<(k<0?1000:700);j++){const r=Math.random()*L|0,i=list?list[r]:r;if(Y[i]<42)C.fire(X[i],Y[i],M[i],10-Math.random()*2.3)}tally();t0=ms;dur=k<0?13000:6000;cur=0;lastFire=0;shown=0;$('lab').style.opacity=0;pt0=-1e9;due=false;hot[2]=0;$('tip').style.opacity=0;
-  $('sub').textContent=k<0?'Every shot of the 2025–26 women’s college season. The dark ring is the long two, the shot just inside the three-point line. Almost nobody takes it.':'';
-  if(k>=0){let th=0,in3=0,md=0;for(const i of list){md+=M[i];if(V[i]>>13&1){th++;in3+=M[i]}}$('sub').append(`${fmt(L)} shots in 2025–26. They shot ${Math.round(md/L*100)}% overall and ${Math.round(in3/th*100)}% from three. ${Math.round(th/L*100)}% of their shots were threes.`)}
+  $('sub').textContent=k<0?'Every shot of the 2025–26 women’s college season. The dark ring just inside the arc is the long two. Hardly anyone takes it.':'';
+  if(k>=0){let th=0,in3=0,md=0;for(const i of list){md+=M[i];if(V[i]>>13&1){th++;in3+=M[i]}}$('sub').append(`${fmt(L)} shots in 2025–26. They shot ${Math.round(md/L*100)}% from the field and ${Math.round(in3/th*100)}% from three. ${Math.round(th/L*100)}% of their shots came from behind the arc.`)}
   document.querySelector('.key b').textContent=k<0?'Shooting percentage':'One dot, one shot';$('ramp').style.display=k<0?'':'none';const [a,b]=document.querySelectorAll('.key em');a.textContent=k<0?'25%':'';b.textContent=k<0?'60%':'';$('kn').textContent=k<0?'Brighter means more shots.':'Gold is a make. Violet is a miss.';$('kf').textContent=k<0?'Each fan is 10,000 people.':'Each fan is 10 people at an average home game.';C.crowd(k<0?null:FANS.home[k][3]);seat=FIX?1e9:0}
 function view(ms){const w=$('stage').clientWidth,h=$('stage').clientHeight,asp=w/h,mid=innerWidth>760&&asp<1.4,tall=!mid&&asp<1.05,s=above*above*(3-2*above);
   const sway=FIX?.06:Math.sin((ms-clock0)/9000)*.2*(1-s),az=(drag+sway)*(1-s),el=(tall?.66:.5)*(1-s)+1.5707*s,fov=.5;
@@ -617,7 +647,7 @@ function view(ms){const w=$('stage').clientWidth,h=$('stage').clientHeight,asp=w
   AZ=az;const ox=tall?0:.13+.17*s+Math.max(0,1.6-asp)*.2,oy=mid?-.2-.12*s:(tall?.06:-.01)*(1-s)-(tall?0:.13*s);return cam(az,el,d,0,(tall?14:12)*(1-s)+18*s,(tall?2.5:3.4)*(1-s),asp,fov,mid?0:ox,oy)}
 function label(v){const w=$('stage').clientWidth,h=$('stage').clientHeight,g=$('lab');g.setAttribute('viewBox',`0 0 ${w} ${h}`);const small=w<700,P=(x,y,z=0)=>{const q=v.put(x,y,z);return[q[0]*w,q[1]*h]};
   const A=a=>[Math.sin(a)*20.6,Math.cos(a)*20.6],B=a=>[Math.sin(a)*24.8,Math.cos(a)*24.8];
-  const it=above>.5?[[P(...A(-.62)),1,'12,983 long twos','just inside the line'],[P(...B(.95)),-1,'149,536 threes','from one step back']]:[[P(...A(-.55)),1,'12,983 long twos','just inside the line'],[P(...B(.62)),-1,'149,536 threes','from one step back']];
+  const it=above>.5?[[P(...A(-.62)),1,'12,983 long twos','just inside the arc'],[P(...B(.95)),-1,'149,536 threes','a step behind the arc']]:[[P(...A(-.55)),1,'12,983 long twos','just inside the arc'],[P(...B(.62)),-1,'149,536 threes','a step behind the arc']];
   g.innerHTML=it.map(([p,sd,a,b],i)=>{let x=sd>0?Math.max(p[0]+60,w*(small?.60:.80)):Math.min(p[0]-60,w*(small?.30:.30)),y=p[1]+(i===1?h*($('hero').classList.contains('mid')?.05:.10):h*(above>.5?.24:.06));if(i===2){x=p[0]-(small?w*.06:0);y=Math.max(small?16:30,p[1]-h*(above>.5?.07:$('hero').classList.contains('mid')?.1:.17))}if(small&&i<2)y=h*.87;x=Math.max(8,Math.min(w-(sd>0&&!small&&i<2?274:8),x));if(!small&&sd<0&&i<2)x=Math.max(152,x);const an=i===2?'middle':small?(sd>0?'end':'start'):(sd>0?'start':'end');if(small&&i<2)x=sd>0?w-14:14;const tx=i===2?x:small?(sd>0?x-60:x+60):x-sd*6;
     return`<line x1="${p[0]}" y1="${p[1]}" x2="${tx}" y2="${i===2?y+8:small?y-20:y-5}"/><circle cx="${p[0]}" cy="${p[1]}" r="4"/><text x="${x}" y="${y}" text-anchor="${an}">${a}</text>${b?`<text class="s" x="${x}" y="${y+(small?17:20)}" text-anchor="${an}">${b}</text>`:''}`}).join('')}
 let ready=false,q=1,slow=0,last=0,pt0=-1e9,hush=0,due=false;
